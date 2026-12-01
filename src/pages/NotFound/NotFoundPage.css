@@ -1,0 +1,20 @@
+.not-found {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+}
+
+.not-found-link {
+  color: #174ea6;
+  font-weight: 600;
+}
+
+.not-found-link:focus-visible {
+  outline: 2px solid #174ea6;
+  outline-offset: 2px;
+}
