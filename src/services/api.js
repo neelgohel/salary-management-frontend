@@ -14,7 +14,6 @@ apiClient.interceptors.request.use((config) => {
 
   if (token) {
     config.headers.set('Authorization', getAuthorizationHeader(token))
-    console.log('config', config)
     config = { ...config, includeResponseHeaders: false }
   }
 

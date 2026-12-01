@@ -38,7 +38,6 @@ function LoginPage() {
       showToast('Login successful', 'success')
       navigate('/countries', { replace: true })
     } catch (error) {
-      console.log('Login error:', error)
       showToast(
         'Unable to log in. Please check your credentials and try again.',
         'error',
