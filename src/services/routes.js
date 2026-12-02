@@ -1,6 +1,7 @@
 const Routes = {
   employeeSignIn: '/employees/sign_in',
   employeeSignOut: '/employees/sign_out',
+  employeePassword: '/employees/password',
   countries: {
     base: '/countries',
     member: '/countries/:countryId',

@@ -1,7 +1,10 @@
 import { createBrowserRouter, Navigate } from 'react-router'
+import AuthenticationLayout from 'Layouts/AuthenticationLayout.jsx'
 import AppLayout from 'Layouts/AppLayout.jsx'
+import ForgotPasswordPage from 'Pages/ForgotPassword/ForgotPasswordPage.jsx'
 import LoginPage from 'Pages/Login/LoginPage.jsx'
 import NotFoundPage from 'Pages/NotFound/NotFoundPage.jsx'
+import ResetPasswordPage from 'Pages/ResetPassword/ResetPasswordPage.jsx'
 import CountryList from 'Pages/countries/countryList.jsx'
 import DepartmentList from 'Pages/departments/departmentList.jsx'
 import DesignationList from 'Pages/designations/designationList.jsx'
@@ -12,8 +15,12 @@ export const router = createBrowserRouter([
     element: <Navigate to="/countries" replace />,
   },
   {
-    path: '/login',
-    element: <LoginPage />,
+    element: <AuthenticationLayout />,
+    children: [
+      { path: '/login', element: <LoginPage /> },
+      { path: '/forgot_password', element: <ForgotPasswordPage /> },
+      { path: '/reset_password', element: <ResetPasswordPage /> },
+    ],
   },
   {
     element: <AppLayout />,

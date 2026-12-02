@@ -3,6 +3,7 @@ import {
   Card,
   Field,
   Input,
+  Link,
   Text,
 } from '@fluentui/react-components'
 import { useState } from 'react'
@@ -37,7 +38,7 @@ function LoginPage() {
       })
       showToast('Login successful', 'success')
       navigate('/countries', { replace: true })
-    } catch (error) {
+    } catch {
       showToast(
         'Unable to log in. Please check your credentials and try again.',
         'error',
@@ -48,50 +49,46 @@ function LoginPage() {
   }
 
   return (
-    <main className="login-page">
-      <section className="login-shell" aria-labelledby="login-title">
-        <Text className="login-brand" size={600} weight="bold">
-          SM
+    <Card className="authentication-card">
+      <div className="authentication-heading">
+        <Text as="h1" id="login-title" size={500} weight="semibold">
+          Log in to your account
         </Text>
-        <Card className="login-card">
-          <div className="login-heading">
-            <Text as="p" size={400}>
-              Log in to your account
-            </Text>
-          </div>
-          {errorMessage && (
-            <Text className="login-error" role="alert">
-              {errorMessage}
-            </Text>
-          )}
-          <form className="login-form" onSubmit={handleSubmit}>
-            <Field label="E-Mail" required>
-              <Input
-                autoComplete="email"
-                disabled={isSubmitting}
-                name="email"
-                placeholder="name@example.com"
-                required
-                type="email"
-              />
-            </Field>
-            <Field label="Password" required>
-              <Input
-                autoComplete="current-password"
-                disabled={isSubmitting}
-                name="password"
-                placeholder="Enter your password"
-                required
-                type="password"
-              />
-            </Field>
-            <Button appearance="primary" disabled={isSubmitting} type="submit">
-              {isSubmitting ? 'Logging In...' : 'Log In'}
-            </Button>
-          </form>
-        </Card>
-      </section>
-    </main>
+      </div>
+      {errorMessage && (
+        <Text className="login-error" role="alert">
+          {errorMessage}
+        </Text>
+      )}
+      <form className="authentication-form" onSubmit={handleSubmit}>
+        <Field label="E-Mail" required>
+          <Input
+            autoComplete="email"
+            disabled={isSubmitting}
+            name="email"
+            placeholder="name@example.com"
+            required
+            type="email"
+          />
+        </Field>
+        <Field label="Password" required>
+          <Input
+            autoComplete="current-password"
+            disabled={isSubmitting}
+            name="password"
+            placeholder="Enter your password"
+            required
+            type="password"
+          />
+        </Field>
+        <Link className="login-forgot-link" href="/forgot_password">
+          Forgot Password?
+        </Link>
+        <Button appearance="primary" disabled={isSubmitting} type="submit">
+          {isSubmitting ? 'Logging In...' : 'Log In'}
+        </Button>
+      </form>
+    </Card>
   )
 }
 

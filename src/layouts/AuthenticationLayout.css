@@ -1,0 +1,70 @@
+.authentication-page {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 48px 24px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgb(219 234 254 / 65%), transparent 58%),
+    #f7f8fa;
+}
+
+.authentication-shell {
+  display: grid;
+  width: min(100%, 420px);
+  gap: 24px;
+}
+
+.authentication-brand {
+  justify-self: center;
+  color: #174ea6;
+  letter-spacing: 0.04em;
+}
+
+.authentication-card {
+  display: grid;
+  gap: 28px;
+  padding: 36px;
+  border: 1px solid #e1e5eb;
+  border-radius: 12px;
+  box-shadow: 0 16px 40px rgb(23 45 78 / 8%);
+}
+
+.authentication-heading {
+  display: grid;
+  gap: 8px;
+  text-align: center;
+}
+
+.authentication-heading h1,
+.authentication-heading p {
+  margin: 0;
+  text-align: center;
+}
+
+.authentication-heading p {
+  color: #5d6673;
+}
+
+.authentication-form {
+  display: grid;
+  gap: 20px;
+}
+
+.authentication-form .fui-Button {
+  min-height: 44px;
+  margin-top: 4px;
+}
+
+.authentication-return-link {
+  justify-self: center;
+}
+
+@media (max-width: 380px) {
+  .authentication-page {
+    padding: 32px 16px;
+  }
+
+  .authentication-card {
+    padding: 28px 22px;
+  }
+}
