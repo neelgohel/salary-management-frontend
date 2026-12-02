@@ -7,6 +7,7 @@ import { useAuth } from '../context/useAuth.js'
 import { useToastService } from 'Services/ToastService.jsx'
 
 const sections = [
+  { path: '/employees', label: 'Employees' },
   { path: '/countries', label: 'Countries' },
   { path: '/departments', label: 'Departments' },
   { path: '/designations', label: 'Designations' },

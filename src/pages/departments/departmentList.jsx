@@ -1,37 +1,48 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import Api from 'Services/Api'
 import Routes from 'Services/Routes'
 import {
   Button,
+  Field,
+  Input,
+  Spinner,
   Table,
   TableBody,
   TableCell,
   TableHeader,
   TableHeaderCell,
   TableRow,
+  Text,
 } from '@fluentui/react-components'
 import { EditRegular } from '@fluentui/react-icons'
 import { useToastService } from 'Services/ToastService.jsx'
+import useServerPaginatedList, {
+  DEFAULT_PAGE_SIZE as PAGE_SIZE,
+  getApiErrorMessage,
+} from '../../hooks/useServerPaginatedList.js'
 import DepartmentModal from './departmentModal.jsx'
 
-function getErrorMessage(error) {
-  const message = error?.response?.data?.message
-  if (Array.isArray(message)) return message.join(', ')
-  if (typeof message === 'string') return message
-  return error?.message || 'An unexpected error occurred.'
-}
-
 export default function DepartmentList() {
-  const [departments, setDepartments] = useState([])
+  const [search, setSearch] = useState('')
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [modalDepartment, setModalDepartment] = useState(null)
   const { showToast } = useToastService()
-
-  useEffect(() => {
-    Api.get(Routes.departments.base)
-      .then(response => setDepartments(response.data))
-      .catch(error => showToast(getErrorMessage(error), 'error'))
-  }, [showToast])
+  const {
+    records: departments,
+    currentPage,
+    setCurrentPage,
+    totalCount,
+    pageCount,
+    hasNextPage,
+    isLoading,
+    error,
+    reload,
+  } = useServerPaginatedList({
+    url: Routes.departments.base,
+    filters: { search },
+    pageSize: PAGE_SIZE,
+    onError: showToast,
+  })
 
   const clearModal = () => {
     setModalDepartment(null)
@@ -41,26 +52,20 @@ export default function DepartmentList() {
   const updateDepartment = async (departmentId, updatedData) => {
     try {
       await Api.put(`${Routes.departments.base}/${departmentId}`, updatedData)
-      setDepartments(previous =>
-        previous.map(department =>
-          department.id === departmentId
-            ? { ...department, ...updatedData }
-            : department,
-        ),
-      )
       clearModal()
-    } catch (error) {
-      showToast(getErrorMessage(error), 'error')
+      reload()
+    } catch (requestError) {
+      showToast(getApiErrorMessage(requestError), 'error')
     }
   }
 
   const addDepartment = async newDepartmentData => {
     try {
-      const response = await Api.post(Routes.departments.base, newDepartmentData)
-      setDepartments(previous => [...previous, response.data])
+      await Api.post(Routes.departments.base, newDepartmentData)
       clearModal()
-    } catch (error) {
-      showToast(getErrorMessage(error), 'error')
+      reload()
+    } catch (requestError) {
+      showToast(getApiErrorMessage(requestError), 'error')
     }
   }
 
@@ -69,41 +74,105 @@ export default function DepartmentList() {
     setIsModalOpen(true)
   }
 
+  const updateSearch = value => {
+    setSearch(value)
+    setCurrentPage(1)
+  }
+
+  const changePage = page => {
+    if (page < 1 || (pageCount !== null && page > pageCount)) return
+    setCurrentPage(page)
+  }
+
+  const firstDepartment = departments.length
+    ? (currentPage - 1) * PAGE_SIZE + 1
+    : 0
+  const lastDepartment = departments.length
+    ? firstDepartment + departments.length - 1
+    : 0
+
   return (
     <>
       <h1>Departments</h1>
       <Button onClick={() => openModal()}>Add Department</Button>
-      <Table aria-label="Departments">
-        <TableHeader>
-          <TableRow>
-            <TableHeaderCell>ID</TableHeaderCell>
-            <TableHeaderCell>Name</TableHeaderCell>
-            <TableHeaderCell>Actions</TableHeaderCell>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {departments.length === 0 ? (
-            <TableRow>
-              <TableCell colSpan={3}>No departments found.</TableCell>
-            </TableRow>
-          ) : (
-            departments.map(department => (
-              <TableRow key={department.id}>
-                <TableCell>{department.id}</TableCell>
-                <TableCell>{department.name}</TableCell>
-                <TableCell>
-                  <Button
-                    aria-label={`Edit ${department.name}`}
-                    appearance="subtle"
-                    onClick={() => openModal(department)}
-                    icon={<EditRegular />}
-                  />
-                </TableCell>
+      <Field label="Search departments">
+        <Input
+          type="search"
+          value={search}
+          onChange={(_, data) => updateSearch(data.value)}
+          placeholder="Search departments..."
+        />
+      </Field>
+      {isLoading ? (
+        <div role="status">
+          <Spinner label="Loading departments..." />
+        </div>
+      ) : error ? (
+        <div role="alert">
+          <Text>{error}</Text>
+          <Button onClick={reload}>Retry</Button>
+        </div>
+      ) : (
+        <>
+          <Table aria-label="Departments">
+            <TableHeader>
+              <TableRow>
+                <TableHeaderCell>ID</TableHeaderCell>
+                <TableHeaderCell>Name</TableHeaderCell>
+                <TableHeaderCell>Actions</TableHeaderCell>
               </TableRow>
-            ))
-          )}
-        </TableBody>
-      </Table>
+            </TableHeader>
+            <TableBody>
+              {departments.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={3}>
+                    No departments match the current search.
+                  </TableCell>
+                </TableRow>
+              ) : (
+                departments.map(department => (
+                  <TableRow key={department.id}>
+                    <TableCell>{department.id}</TableCell>
+                    <TableCell>{department.name}</TableCell>
+                    <TableCell>
+                      <Button
+                        aria-label={`Edit ${department.name}`}
+                        appearance="subtle"
+                        onClick={() => openModal(department)}
+                        icon={<EditRegular />}
+                      />
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+          <footer>
+            <Text>
+              Showing {firstDepartment}-{lastDepartment}
+              {totalCount === null
+                ? ' departments'
+                : ` of ${totalCount} departments`}
+            </Text>
+            <Button
+              disabled={currentPage <= 1}
+              onClick={() => changePage(currentPage - 1)}
+            >
+              Previous
+            </Button>
+            <Text>
+              Page {currentPage}
+              {pageCount === null ? '' : ` of ${Math.max(pageCount, 1)}`}
+            </Text>
+            <Button
+              disabled={!hasNextPage}
+              onClick={() => changePage(currentPage + 1)}
+            >
+              Next
+            </Button>
+          </footer>
+        </>
+      )}
       {isModalOpen && (
         <DepartmentModal
           isOpen
