@@ -1,0 +1,83 @@
+.reference-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.reference-list__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.reference-list__header h1 {
+  margin: 0 0 4px;
+}
+
+.reference-list__filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  align-items: end;
+}
+
+.reference-list__filters .fui-Field,
+.reference-list__filters .fui-Input {
+  min-width: 0;
+  width: 100%;
+}
+
+.reference-list__table-wrap {
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid #e1e5eb;
+  border-radius: 6px;
+}
+
+.reference-list__table-wrap table {
+  min-width: 560px;
+}
+
+.reference-list__status {
+  display: flex;
+  min-height: 160px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.reference-list__pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.reference-list__pagination-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+@media (max-width: 560px) {
+  .reference-list__filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .reference-list__header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .reference-list__pagination {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .reference-list__pagination-actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+}

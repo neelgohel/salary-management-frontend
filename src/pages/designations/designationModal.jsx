@@ -12,9 +12,9 @@ import {
   Field,
   Input,
   Select,
-  Option,
 } from '@fluentui/react-components'
 import { useToastService } from 'Services/ToastService.jsx'
+import { getApiErrorMessage } from '../../hooks/useServerPaginatedList.js'
 
 export default function DesignationModal({
   isOpen = false,
@@ -29,17 +29,41 @@ export default function DesignationModal({
   const { showToast } = useToastService()
 
   useEffect(() => {
+    let isCurrent = true
+
     Api.get(Routes.departments.base)
-      .then(response => setDepartments(response.data))
-      .catch(error => showToast(getErrorMessage(error), 'error'))
+      .then(response => {
+        const records = Array.isArray(response) ? response : response?.data
+        if (!Array.isArray(records)) {
+          throw new Error('The departments response must be an array.')
+        }
+        if (isCurrent) setDepartments(records)
+      })
+      .catch(error => {
+        if (isCurrent) showToast(getApiErrorMessage(error), 'error')
+      })
+
+    return () => {
+      isCurrent = false
+    }
   }, [showToast])
 
   const handleSubmit = async event => {
     event.preventDefault()
     const trimmedTitle = title.trim()
-    if (!trimmedTitle) return
+    const selectedDepartmentId = Number(departmentId)
+    if (
+      !trimmedTitle ||
+      departmentId === '' ||
+      !Number.isInteger(selectedDepartmentId)
+    ) {
+      return
+    }
 
-    await onSubmit?.({ title: trimmedTitle, department_id: departmentId, department: departments.find(dept => dept.id === departmentId) })
+    await onSubmit?.({
+      title: trimmedTitle,
+      department_id: selectedDepartmentId,
+    })
   }
 
   return (
@@ -67,11 +91,11 @@ export default function DesignationModal({
               <Field label="Department" required>
                 <Select
                   placeholder="Select a department"
-                  value={departmentId}
+                  value={String(departmentId)}
                   onChange={(_, data) => setDepartmentId(Number(data.value))}
                 >
                   {departments.map(dept => (
-                    <option key={dept.id} value={dept.id}>
+                    <option key={dept.id} value={String(dept.id)}>
                       {dept.name}
                     </option>
                   ))}
@@ -85,8 +109,7 @@ export default function DesignationModal({
               <Button
                 type="submit"
                 appearance="primary"
-                
-                disabled={!title.trim()}
+                disabled={!title.trim() || !departmentId}
               >
                 {isEditing ? 'Save' : 'Add'}
               </Button>

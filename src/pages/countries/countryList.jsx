@@ -21,6 +21,7 @@ import useServerPaginatedList, {
   getApiErrorMessage,
 } from '../../hooks/useServerPaginatedList.js'
 import CountryModal from './countryModal.jsx'
+import '../ReferenceList.css'
 
 export default function CountryList() {
   const [search, setSearch] = useState('')
@@ -95,84 +96,92 @@ export default function CountryList() {
     : 0
 
   return (
-    <>
-      <h1>Countries</h1>
-      <Button onClick={() => openModal('add')}>Add Country</Button>
-      <Field label="Search countries">
-        <Input
-          type="search"
-          value={search}
-          onChange={(_, data) => updateSearch(data.value)}
-          placeholder="Search countries..."
-        />
-      </Field>
+    <section className="reference-list">
+      <header className="reference-list__header">
+        <h1>Countries</h1>
+        <Button onClick={() => openModal('add')}>Add Country</Button>
+      </header>
+      <div className="reference-list__filters">
+        <Field label="Search countries">
+          <Input
+            type="search"
+            value={search}
+            onChange={(_, data) => updateSearch(data.value)}
+            placeholder="Search countries..."
+          />
+        </Field>
+      </div>
       {isLoading ? (
-        <div role="status">
+        <div className="reference-list__status" role="status">
           <Spinner label="Loading countries..." />
         </div>
       ) : error ? (
-        <div role="alert">
+        <div className="reference-list__status" role="alert">
           <Text>{error}</Text>
           <Button onClick={reload}>Retry</Button>
         </div>
       ) : (
         <>
-          <Table aria-label="Countries">
-            <TableHeader>
-              <TableRow>
-                <TableHeaderCell>ID</TableHeaderCell>
-                <TableHeaderCell>Name</TableHeaderCell>
-                <TableHeaderCell>Actions</TableHeaderCell>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {countries.length === 0 ? (
+          <div className="reference-list__table-wrap">
+            <Table aria-label="Countries">
+              <TableHeader>
                 <TableRow>
-                  <TableCell colSpan={3}>
-                    No countries match the current search.
-                  </TableCell>
+                  <TableHeaderCell>ID</TableHeaderCell>
+                  <TableHeaderCell>Name</TableHeaderCell>
+                  <TableHeaderCell>Actions</TableHeaderCell>
                 </TableRow>
-              ) : (
-                countries.map(country => (
-                  <TableRow key={country.id}>
-                    <TableCell>{country.id}</TableCell>
-                    <TableCell>{country.name}</TableCell>
-                    <TableCell>
-                      <Button
-                        aria-label={`Edit ${country.name}`}
-                        appearance="subtle"
-                        onClick={() => openModal('edit', country)}
-                        icon={<EditRegular />}
-                      />
+              </TableHeader>
+              <TableBody>
+                {countries.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={3}>
+                      No countries match the current search.
                     </TableCell>
                   </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-          <footer>
+                ) : (
+                  countries.map(country => (
+                    <TableRow key={country.id}>
+                      <TableCell>{country.id}</TableCell>
+                      <TableCell>{country.name}</TableCell>
+                      <TableCell>
+                        <Button
+                          aria-label={`Edit ${country.name}`}
+                          appearance="subtle"
+                          onClick={() => openModal('edit', country)}
+                          icon={<EditRegular />}
+                        />
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+          <footer className="reference-list__pagination">
             <Text>
               Showing {firstCountry}-{lastCountry}
               {totalCount === null
                 ? ' countries'
                 : ` of ${totalCount} countries`}
             </Text>
-            <Button
-              disabled={currentPage <= 1}
-              onClick={() => changePage(currentPage - 1)}
-            >
-              Previous
-            </Button>
-            <Text>
-              Page {currentPage}
-              {pageCount === null ? '' : ` of ${Math.max(pageCount, 1)}`}
-            </Text>
-            <Button
-              disabled={!hasNextPage}
-              onClick={() => changePage(currentPage + 1)}
-            >
-              Next
-            </Button>
+            <div className="reference-list__pagination-actions">
+              <Button
+                disabled={currentPage <= 1}
+                onClick={() => changePage(currentPage - 1)}
+              >
+                Previous
+              </Button>
+              <Text>
+                Page {currentPage}
+                {pageCount === null ? '' : ` of ${Math.max(pageCount, 1)}`}
+              </Text>
+              <Button
+                disabled={!hasNextPage}
+                onClick={() => changePage(currentPage + 1)}
+              >
+                Next
+              </Button>
+            </div>
           </footer>
         </>
       )}
@@ -186,6 +195,6 @@ export default function CountryList() {
         country={modalCountry}
         onClose={clearModal}
       />
-    </>
+    </section>
   )
 }

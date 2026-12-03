@@ -21,7 +21,7 @@ function LoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   if (isAuthenticated) {
-    return <Navigate to="/countries" replace />
+    return <Navigate to="/employees" replace />
   }
 
   async function handleSubmit(event) {
@@ -37,7 +37,7 @@ function LoginPage() {
         password: formData.get('password'),
       })
       showToast('Login successful', 'success')
-      navigate('/countries', { replace: true })
+      navigate('/employees', { replace: true })
     } catch {
       showToast(
         'Unable to log in. Please check your credentials and try again.',
