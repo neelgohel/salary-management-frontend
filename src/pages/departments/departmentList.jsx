@@ -21,6 +21,7 @@ import useServerPaginatedList, {
   getApiErrorMessage,
 } from '../../hooks/useServerPaginatedList.js'
 import DepartmentModal from './departmentModal.jsx'
+import '../ReferenceList.css'
 
 export default function DepartmentList() {
   const [search, setSearch] = useState('')
@@ -92,84 +93,92 @@ export default function DepartmentList() {
     : 0
 
   return (
-    <>
-      <h1>Departments</h1>
-      <Button onClick={() => openModal()}>Add Department</Button>
-      <Field label="Search departments">
-        <Input
-          type="search"
-          value={search}
-          onChange={(_, data) => updateSearch(data.value)}
-          placeholder="Search departments..."
-        />
-      </Field>
+    <section className="reference-list">
+      <header className="reference-list__header">
+        <h1>Departments</h1>
+        <Button onClick={() => openModal()}>Add Department</Button>
+      </header>
+      <div className="reference-list__filters">
+        <Field label="Search departments">
+          <Input
+            type="search"
+            value={search}
+            onChange={(_, data) => updateSearch(data.value)}
+            placeholder="Search departments..."
+          />
+        </Field>
+      </div>
       {isLoading ? (
-        <div role="status">
+        <div className="reference-list__status" role="status">
           <Spinner label="Loading departments..." />
         </div>
       ) : error ? (
-        <div role="alert">
+        <div className="reference-list__status" role="alert">
           <Text>{error}</Text>
           <Button onClick={reload}>Retry</Button>
         </div>
       ) : (
         <>
-          <Table aria-label="Departments">
-            <TableHeader>
-              <TableRow>
-                <TableHeaderCell>ID</TableHeaderCell>
-                <TableHeaderCell>Name</TableHeaderCell>
-                <TableHeaderCell>Actions</TableHeaderCell>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {departments.length === 0 ? (
+          <div className="reference-list__table-wrap">
+            <Table aria-label="Departments">
+              <TableHeader>
                 <TableRow>
-                  <TableCell colSpan={3}>
-                    No departments match the current search.
-                  </TableCell>
+                  <TableHeaderCell>ID</TableHeaderCell>
+                  <TableHeaderCell>Name</TableHeaderCell>
+                  <TableHeaderCell>Actions</TableHeaderCell>
                 </TableRow>
-              ) : (
-                departments.map(department => (
-                  <TableRow key={department.id}>
-                    <TableCell>{department.id}</TableCell>
-                    <TableCell>{department.name}</TableCell>
-                    <TableCell>
-                      <Button
-                        aria-label={`Edit ${department.name}`}
-                        appearance="subtle"
-                        onClick={() => openModal(department)}
-                        icon={<EditRegular />}
-                      />
+              </TableHeader>
+              <TableBody>
+                {departments.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={3}>
+                      No departments match the current search.
                     </TableCell>
                   </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-          <footer>
+                ) : (
+                  departments.map(department => (
+                    <TableRow key={department.id}>
+                      <TableCell>{department.id}</TableCell>
+                      <TableCell>{department.name}</TableCell>
+                      <TableCell>
+                        <Button
+                          aria-label={`Edit ${department.name}`}
+                          appearance="subtle"
+                          onClick={() => openModal(department)}
+                          icon={<EditRegular />}
+                        />
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+          <footer className="reference-list__pagination">
             <Text>
               Showing {firstDepartment}-{lastDepartment}
               {totalCount === null
                 ? ' departments'
                 : ` of ${totalCount} departments`}
             </Text>
-            <Button
-              disabled={currentPage <= 1}
-              onClick={() => changePage(currentPage - 1)}
-            >
-              Previous
-            </Button>
-            <Text>
-              Page {currentPage}
-              {pageCount === null ? '' : ` of ${Math.max(pageCount, 1)}`}
-            </Text>
-            <Button
-              disabled={!hasNextPage}
-              onClick={() => changePage(currentPage + 1)}
-            >
-              Next
-            </Button>
+            <div className="reference-list__pagination-actions">
+              <Button
+                disabled={currentPage <= 1}
+                onClick={() => changePage(currentPage - 1)}
+              >
+                Previous
+              </Button>
+              <Text>
+                Page {currentPage}
+                {pageCount === null ? '' : ` of ${Math.max(pageCount, 1)}`}
+              </Text>
+              <Button
+                disabled={!hasNextPage}
+                onClick={() => changePage(currentPage + 1)}
+              >
+                Next
+              </Button>
+            </div>
           </footer>
         </>
       )}
@@ -185,6 +194,6 @@ export default function DepartmentList() {
           onClose={clearModal}
         />
       )}
-    </>
+    </section>
   )
 }

@@ -30,6 +30,11 @@
   width: 100%;
 }
 
+.employee-list__filters .fui-Combobox {
+  width: 100%;
+  min-width: 0;
+}
+
 .employee-list__table-wrap {
   overflow-x: auto;
   background: #fff;
@@ -38,7 +43,7 @@
 }
 
 .employee-list__table-wrap table {
-  min-width: 720px;
+  min-width: 800px;
 }
 
 .employee-list__status {

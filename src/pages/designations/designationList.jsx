@@ -3,9 +3,10 @@ import Api from 'Services/Api'
 import Routes from 'Services/Routes'
 import {
   Button,
+  Combobox,
   Field,
   Input,
-  Select,
+  Option,
   Spinner,
   Table,
   TableBody,
@@ -22,13 +23,15 @@ import useServerPaginatedList, {
   getApiErrorMessage,
 } from '../../hooks/useServerPaginatedList.js'
 import DesignationModal from './designationModal.jsx'
+import '../ReferenceList.css'
 
 export default function DesignationList() {
   const [search, setSearch] = useState('')
+  const [departmentSearch, setDepartmentSearch] = useState('')
   const [departmentFilter, setDepartmentFilter] = useState('')
   const [departments, setDepartments] = useState([])
   const [departmentsError, setDepartmentsError] = useState('')
-  const [isLoadingDepartments, setIsLoadingDepartments] = useState(false)
+  const [isLoadingDepartments, setIsLoadingDepartments] = useState(true)
   const [retryDepartmentsCount, setRetryDepartmentsCount] = useState(0)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [modalDesignation, setModalDesignation] = useState(null)
@@ -50,34 +53,33 @@ export default function DesignationList() {
     onError: showToast,
   })
 
-  // useEffect(() => {
-  //   let isCurrent = true
-  //   const controller = new AbortController()
+  useEffect(() => {
+    let isCurrent = true
 
-  //   Api.get(Routes.departments.base, { signal: controller.signal })
-  //     .then(records => {
-  //       if (!Array.isArray(records)) {
-  //         throw new Error('The departments response must be an array.')
-  //       }
-  //       if (!isCurrent) return
-  //       setDepartments(records)
-  //       setDepartmentsError('')
-  //     })
-  //     .catch(requestError => {
-  //       if (!isCurrent || controller.signal.aborted) return
-  //       const message = getApiErrorMessage(requestError)
-  //       setDepartmentsError(message)
-  //       showToast(message, 'error')
-  //     })
-  //     .finally(() => {
-  //       if (isCurrent) setIsLoadingDepartments(false)
-  //     })
+    Api.get(`${Routes.departments.base}?search=${departmentSearch}`)
+      .then(response => {
+        const records = Array.isArray(response) ? response : response?.data
+        if (!Array.isArray(records)) {
+          throw new Error('The departments response must be an array.')
+        }
+        if (!isCurrent) return
+        setDepartments(records)
+        setDepartmentsError('')
+      })
+      .catch(requestError => {
+        if (!isCurrent) return
+        const message = getApiErrorMessage(requestError)
+        setDepartmentsError(message)
+        showToast(message, 'error')
+      })
+      .finally(() => {
+        if (isCurrent) setIsLoadingDepartments(false)
+      })
 
-  //   return () => {
-  //     isCurrent = false
-  //     controller.abort()
-  //   }
-  // }, [retryDepartmentsCount, showToast])
+    return () => {
+      isCurrent = false
+    }
+  }, [retryDepartmentsCount, showToast, departmentSearch])
 
   const clearModal = () => {
     setModalDesignation(null)
@@ -141,13 +143,12 @@ export default function DesignationList() {
     : 0
 
   return (
-    <>
-      <h1>Designations</h1>
-      <Button onClick={() => openModal()}>Add Designation</Button>
-      <div>
-        {isLoadingDepartments && (
-          <Spinner size="tiny" label="Loading departments..." />
-        )}
+    <section className="reference-list">
+      <header className="reference-list__header">
+        <h1>Designations</h1>
+        <Button onClick={() => openModal()}>Add Designation</Button>
+      </header>
+      <div className="reference-list__filters">
         <Field label="Search designations">
           <Input
             type="search"
@@ -156,96 +157,110 @@ export default function DesignationList() {
             placeholder="Search designations..."
           />
         </Field>
-        {/* <Field label="Department">
-          <Select
-            value={departmentFilter}
+        <Field label="Department">
+          <Combobox
+            clearable
             disabled={isLoadingDepartments}
-            onChange={(_, data) => updateDepartmentFilter(data.value)}
+            placeholder="Search by department"
+            value={departmentSearch}
+            onChange={event => setDepartmentSearch(event.target.value)}
+            selectedOptions={departmentFilter ? [departmentFilter] : []}
+            onOptionSelect={(_, data) => {
+              const value = data.optionValue ?? ''
+              updateDepartmentFilter(value)
+              setDepartmentSearch(value ? data.optionText ?? '' : '')
+            }}
           >
-            <option value="">All departments</option>
+            <Option value="">All departments</Option>
             {departments.map(department => (
-              <option key={department.id} value={String(department.id)}>
+              <Option key={department.id} value={String(department.id)}>
                 {department.name}
-              </option>
+              </Option>
             ))}
-          </Select>
-        </Field> */}
+          </Combobox>
+        </Field>
       </div>
-      {/* {departmentsError && (
-        <div role="alert">
+      {departmentsError && (
+        <div className="reference-list__status" role="alert">
           <Text>Could not load department options: {departmentsError}</Text>
           <Button onClick={retryLoadingDepartments}>Retry departments</Button>
         </div>
-      )} */}
+      )}
       {isLoading ? (
-        <div role="status">
+        <div className="reference-list__status" role="status">
           <Spinner label="Loading designations..." />
         </div>
       ) : error ? (
-        <div role="alert">
+        <div className="reference-list__status" role="alert">
           <Text>{error}</Text>
           <Button onClick={reload}>Retry</Button>
         </div>
       ) : (
         <>
-          <Table aria-label="Designations">
-            <TableHeader>
-              <TableRow>
-                <TableHeaderCell>ID</TableHeaderCell>
-                <TableHeaderCell>Title</TableHeaderCell>
-                <TableHeaderCell>Department</TableHeaderCell>
-                <TableHeaderCell>Actions</TableHeaderCell>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {designations.length === 0 ? (
+          <div className="reference-list__table-wrap">
+            <Table aria-label="Designations">
+              <TableHeader>
                 <TableRow>
-                  <TableCell colSpan={4}>
-                    No designations match the current search and filters.
-                  </TableCell>
+                  <TableHeaderCell>ID</TableHeaderCell>
+                  <TableHeaderCell>Title</TableHeaderCell>
+                  <TableHeaderCell>Department</TableHeaderCell>
+                  <TableHeaderCell>Actions</TableHeaderCell>
                 </TableRow>
-              ) : (
-                designations.map(designation => (
-                  <TableRow key={designation.id}>
-                    <TableCell>{designation.id}</TableCell>
-                    <TableCell>{designation.title}</TableCell>
-                    <TableCell>{designation.department?.name || '-'}</TableCell>
-                    <TableCell>
-                      <Button
-                        aria-label={`Edit ${designation.title}`}
-                        appearance="subtle"
-                        onClick={() => openModal(designation)}
-                        icon={<EditRegular />}
-                      />
+              </TableHeader>
+              <TableBody>
+                {designations.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={4}>
+                      No designations match the current search and filters.
                     </TableCell>
                   </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-          <footer>
+                ) : (
+                  designations.map(designation => (
+                    <TableRow key={designation.id}>
+                      <TableCell>{designation.id}</TableCell>
+                      <TableCell>{designation.title}</TableCell>
+                      <TableCell>
+                        {designation.department?.name || '-'}
+                      </TableCell>
+                      <TableCell>
+                        <Button
+                          aria-label={`Edit ${designation.title}`}
+                          appearance="subtle"
+                          onClick={() => openModal(designation)}
+                          icon={<EditRegular />}
+                        />
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+          <footer className="reference-list__pagination">
             <Text>
               Showing {firstDesignation}-{lastDesignation}
               {totalCount === null
                 ? ' designations'
                 : ` of ${totalCount} designations`}
             </Text>
-            <Button
-              disabled={currentPage <= 1}
-              onClick={() => changePage(currentPage - 1)}
-            >
-              Previous
-            </Button>
-            <Text>
-              Page {currentPage}
-              {pageCount === null ? '' : ` of ${Math.max(pageCount, 1)}`}
-            </Text>
-            <Button
-              disabled={!hasNextPage}
-              onClick={() => changePage(currentPage + 1)}
-            >
-              Next
-            </Button>
+            <div className="reference-list__pagination-actions">
+              <Button
+                disabled={currentPage <= 1}
+                onClick={() => changePage(currentPage - 1)}
+              >
+                Previous
+              </Button>
+              <Text>
+                Page {currentPage}
+                {pageCount === null ? '' : ` of ${Math.max(pageCount, 1)}`}
+              </Text>
+              <Button
+                disabled={!hasNextPage}
+                onClick={() => changePage(currentPage + 1)}
+              >
+                Next
+              </Button>
+            </div>
           </footer>
         </>
       )}
@@ -261,6 +276,6 @@ export default function DesignationList() {
           onClose={clearModal}
         />
       )}
-    </>
+    </section>
   )
 }

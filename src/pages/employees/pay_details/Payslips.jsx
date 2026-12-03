@@ -1,0 +1,145 @@
+import { useEffect, useState } from 'react'
+import {
+  AccordionHeader,
+  AccordionItem,
+  AccordionPanel,
+  Button,
+  Spinner,
+  Table,
+  TableBody,
+  TableCell,
+  TableHeader,
+  TableHeaderCell,
+  TableRow,
+  Text,
+} from '@fluentui/react-components'
+import { EyeRegular } from '@fluentui/react-icons'
+import Routes from 'Services/Routes'
+import useServerPaginatedList, {
+  DEFAULT_PAGE_SIZE as PAGE_SIZE,
+} from '../../../hooks/useServerPaginatedList.js'
+import PayslipDetailsDialog from './PayslipDetailsDialog.jsx'
+
+export default function Payslips({ employeeId, currency }) {
+  const [selectedPayslip, setSelectedPayslip] = useState(null)
+  const {
+    records: payslips,
+    currentPage,
+    setCurrentPage,
+    totalCount,
+    pageCount,
+    hasNextPage,
+    isLoading,
+    error,
+    reload,
+  } = useServerPaginatedList({
+    url: Routes.employees.payslips(encodeURIComponent(employeeId)),
+    pageSize: PAGE_SIZE,
+  })
+
+  useEffect(() => {
+    setCurrentPage(1)
+  }, [employeeId, setCurrentPage])
+
+  const firstRecord = payslips.length ? (currentPage - 1) * PAGE_SIZE + 1 : 0
+  const lastRecord = firstRecord
+    ? firstRecord + payslips.length - 1
+    : 0
+
+  const changePage = page => {
+    if (page < 1 || (pageCount !== null && page > pageCount)) return
+    setCurrentPage(page)
+  }
+
+  return (
+    <AccordionItem value="payslips">
+      <AccordionHeader>Payslips</AccordionHeader>
+      <AccordionPanel>
+        {isLoading ? (
+          <div className="pay-details__status">
+            <Spinner label="Loading payslips..." />
+          </div>
+        ) : error ? (
+          <div className="pay-details__status" role="alert">
+            <Text>{error}</Text>
+            <Button onClick={reload}>Retry</Button>
+          </div>
+        ) : (
+          <>
+            <div className="pay-details__table-wrap">
+              <Table aria-label="Payslips">
+                <TableHeader>
+                  <TableRow>
+                    <TableHeaderCell>From Date</TableHeaderCell>
+                    <TableHeaderCell>To Date</TableHeaderCell>
+                    <TableHeaderCell>No. of LOP Days</TableHeaderCell>
+                    <TableHeaderCell>Actions</TableHeaderCell>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {payslips.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={4}>No payslips available.</TableCell>
+                    </TableRow>
+                  ) : (
+                    payslips.map((payslip, index) => (
+                      <TableRow key={payslip.id ?? `${payslip.from_date}-${index}`}>
+                        <TableCell>{payslip.from_date || '-'}</TableCell>
+                        <TableCell>{payslip.to_date || '-'}</TableCell>
+                        <TableCell>
+                          {payslip.no_of_lop_days ?? payslip.lop_days ?? '-'}
+                        </TableCell>
+                        <TableCell>
+                          <Button
+                            appearance="subtle"
+                            aria-label={`View payslip from ${payslip.from_date || 'date unavailable'}`}
+                            icon={<EyeRegular />}
+                            onClick={() => setSelectedPayslip(payslip)}
+                          />
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            </div>
+            <footer className="pay-details__pagination">
+              <Text>
+                Showing {firstRecord}-{lastRecord}
+                {totalCount === null
+                  ? ' payslips'
+                  : ` of ${totalCount} payslips`}
+              </Text>
+              <div className="pay-details__pagination-actions">
+                <Button
+                  disabled={currentPage <= 1}
+                  onClick={() => changePage(currentPage - 1)}
+                >
+                  Previous
+                </Button>
+                <Text>
+                  Page {currentPage}
+                  {pageCount === null ? '' : ` of ${Math.max(pageCount, 1)}`}
+                </Text>
+                <Button
+                  disabled={!hasNextPage}
+                  onClick={() => changePage(currentPage + 1)}
+                >
+                  Next
+                </Button>
+              </div>
+            </footer>
+          </>
+        )}
+        {selectedPayslip && (
+          <PayslipDetailsDialog
+            employeeId={employeeId}
+            payslip={selectedPayslip}
+            onClose={() => setSelectedPayslip(null)}
+            currency={currency}
+          />
+        )}
+      </AccordionPanel>
+    </AccordionItem>
+  )
+}

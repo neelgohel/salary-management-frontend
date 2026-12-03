@@ -10,6 +10,7 @@ import CountryList from 'Pages/countries/countryList.jsx'
 import DepartmentList from 'Pages/departments/departmentList.jsx'
 import DesignationList from 'Pages/designations/designationList.jsx'
 import EmployeeList from 'Pages/employees/EmployeeList.jsx'
+import PayDetails from 'Pages/employees/pay_details/PayDetails.jsx'
 
 export const router = createBrowserRouter([
   {
@@ -29,6 +30,10 @@ export const router = createBrowserRouter([
     element: <AppLayout />,
     children: [
       { path: 'employees', element: <EmployeeList /> },
+      {
+        path: 'employees/:employeeId/pay_details',
+        element: <PayDetails />,
+      },
       { path: 'countries', element: <CountryList /> },
       { path: 'departments', element: <DepartmentList /> },
       { path: 'designations', element: <DesignationList /> },

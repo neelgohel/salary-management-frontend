@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import {
   Button,
+  Combobox,
   Field,
   Input,
-  Select,
+  Option,
   Spinner,
   Table,
   TableBody,
@@ -13,6 +14,8 @@ import {
   TableRow,
   Text,
 } from '@fluentui/react-components'
+import { ReceiptMoneyRegular } from '@fluentui/react-icons'
+import { useNavigate } from 'react-router'
 import Api from 'Services/Api'
 import Routes from 'Services/Routes'
 import { useToastService } from 'Services/ToastService.jsx'
@@ -55,17 +58,18 @@ function getOptionLabel(option, ...labelFields) {
   return ''
 }
 
-async function fetchFilterOptions() {
-  const [departmentResponse, designationResponse, countryResponse] =
+async function fetchFilterOptions(searchDesignation, searchCountry) {
+  // const [departmentResponse, designationResponse, countryResponse] =
+  const [designationResponse, countryResponse] =
     await Promise.all([
-      Api.get(Routes.departments.base),
-      Api.get(Routes.designations.base),
-      Api.get(Routes.countries.base),
+      // Api.get(Routes.departments.base),
+      Api.get(`${Routes.designations.base}?search=${searchDesignation}`),
+      Api.get(`${Routes.countries.base}?search=${searchCountry}`),
     ])
   const getRecords = response =>
     Array.isArray(response) ? response : response?.data
   const resources = {
-    departments: getRecords(departmentResponse),
+    // departments: getRecords(departmentResponse),
     designations: getRecords(designationResponse),
     countries: getRecords(countryResponse),
   }
@@ -80,9 +84,12 @@ async function fetchFilterOptions() {
 }
 
 export default function EmployeeList() {
-  const [departments, setDepartments] = useState([])
+  const navigate = useNavigate()
+  // const [departments, setDepartments] = useState([])
   const [designations, setDesignations] = useState([])
+  const [searchDesignation, setSearchDesignation] = useState('')
   const [countries, setCountries] = useState([])
+  const [searchCountry, setSearchCountry] = useState('')
   const [search, setSearch] = useState('')
   const [departmentFilter, setDepartmentFilter] = useState('')
   const [designationFilter, setDesignationFilter] = useState('')
@@ -106,7 +113,7 @@ export default function EmployeeList() {
     filters: {
       search,
       department_id: departmentFilter,
-      current_designation_id: designationFilter,
+      designation_id: designationFilter,
       country_id: countryFilter,
     },
     pageSize: PAGE_SIZE,
@@ -116,10 +123,10 @@ export default function EmployeeList() {
   useEffect(() => {
     let isCurrent = true
 
-    fetchFilterOptions()
+    fetchFilterOptions(searchDesignation, searchCountry)
       .then(resources => {
         if (!isCurrent) return
-        setDepartments(resources.departments)
+        // setDepartments(resources.departments)
         setDesignations(resources.designations)
         setCountries(resources.countries)
         setOptionsError('')
@@ -134,7 +141,7 @@ export default function EmployeeList() {
     return () => {
       isCurrent = false
     }
-  }, [retryOptionsCount, showToast])
+  }, [retryOptionsCount, showToast, searchCountry, searchDesignation])
 
   const firstEmployee = employees.length
     ? (currentPage - 1) * PAGE_SIZE + 1
@@ -192,7 +199,7 @@ export default function EmployeeList() {
             placeholder="Search by name, email..."
           />
         </Field>
-        <Field label="Department">
+        {/* <Field label="Department">
           <Select
             value={departmentFilter}
             onChange={(_, data) =>
@@ -206,34 +213,47 @@ export default function EmployeeList() {
               </option>
             ))}
           </Select>
-        </Field>
+        </Field> */}
         <Field label="Current designation">
-          <Select
-            value={designationFilter}
-            onChange={(_, data) =>
-              updateFilter(setDesignationFilter)(data.value)
-            }
+          <Combobox
+            clearable
+            placeholder="Search by designation"
+            value={searchDesignation}
+            onChange={(e) => setSearchDesignation(e.target.value)}
+            selectedOptions={designationFilter ? [designationFilter] : []}
+            onOptionSelect={(_, data) => {
+              const value = data.optionValue ?? ''
+              updateFilter(setDesignationFilter)(value)
+              setSearchDesignation(value ? data.optionText ?? '' : '')
+            }}
           >
-            <option value="">All designations</option>
+            <Option value="">All designations</Option>
             {designations.map(designation => (
-              <option key={designation.id} value={String(designation.id)}>
+              <Option key={designation.id} value={String(designation.id)}>
                 {getOptionLabel(designation, 'title', 'name')}
-              </option>
+              </Option>
             ))}
-          </Select>
+          </Combobox>
         </Field>
         <Field label="Country">
-          <Select
-            value={countryFilter}
-            onChange={(_, data) => updateFilter(setCountryFilter)(data.value)}
+          <Combobox
+            clearable
+            placeholder="Search by county"
+            value={searchCountry}
+            onChange={(e) => setSearchCountry(e.target.value)}
+            selectedOptions={countryFilter ? [countryFilter] : []}
+            onOptionSelect={(_, data) => {
+              const value = data.optionValue ?? ''
+              updateFilter(setCountryFilter)(value)
+              setSearchCountry(value ? data.optionText ?? '' : '')
+            }}
           >
-            <option value="">All countries</option>
             {countries.map(country => (
-              <option key={country.id} value={String(country.id)}>
+              <Option key={country.id} value={String(country.id)}>
                 {getOptionLabel(country, 'name')}
-              </option>
+              </Option>
             ))}
-          </Select>
+          </Combobox>
         </Field>
       </div>
 
@@ -263,6 +283,7 @@ export default function EmployeeList() {
                   <TableHeaderCell>Email</TableHeaderCell>
                   <TableHeaderCell>Current Designation</TableHeaderCell>
                   <TableHeaderCell>Country</TableHeaderCell>
+                  <TableHeaderCell>Actions</TableHeaderCell>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -291,6 +312,20 @@ export default function EmployeeList() {
                       </TableCell>
                       <TableCell>
                         {getRelatedName(employee, 'country', 'name') || '-'}
+                      </TableCell>
+                      <TableCell>
+                        <Button
+                          appearance="subtle"
+                          aria-label={`Paydetails for ${getEmployeeName(employee) || 'employee'}`}
+                          title="Paydetails"
+                          icon={<ReceiptMoneyRegular />}
+                          disabled={employee.id == null}
+                          onClick={() =>
+                            navigate(
+                              `/employees/${encodeURIComponent(employee.id)}/pay_details`,
+                            )
+                          }
+                        />
                       </TableCell>
                     </TableRow>
                   ))

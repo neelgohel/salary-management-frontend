@@ -1,0 +1,92 @@
+.pay-details {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.pay-details__header h1 {
+  margin: 0;
+}
+
+.pay-details__sections {
+  width: 100%;
+}
+
+.pay-details__status {
+  display: flex;
+  min-height: 120px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.pay-details__table-wrap {
+  overflow-x: auto;
+}
+
+.pay-details__table-wrap table {
+  min-width: 480px;
+}
+
+.payslips-dialog__surface {
+  width: 1000px;
+  max-width: calc(100vw - 32px);
+}
+
+.payslips-dialog__surface section + section {
+  margin-top: 20px;
+}
+
+.payslips-dialog__surface h3 {
+  margin: 0 0 12px;
+}
+
+.payslips-dialog__employee-grid,
+.pay-details__employee-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 24px;
+  margin: 0;
+}
+
+.payslips-dialog__employee-grid dt,
+.pay-details__employee-grid dt {
+  font-weight: 600;
+}
+
+.payslips-dialog__employee-grid dd,
+.pay-details__employee-grid dd {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.pay-details__pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.pay-details__pagination-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+@media (max-width: 560px) {
+  .payslips-dialog__employee-grid,
+  .pay-details__employee-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pay-details__pagination {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .pay-details__pagination-actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+}

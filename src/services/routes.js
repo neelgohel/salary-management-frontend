@@ -5,6 +5,12 @@ const Routes = {
   employeeInvitation: '/employees/invitation',
   employees: {
     base: '/employees',
+    member: employeeId => `/employees/${employeeId}`,
+    designationHistory: employeeId =>
+      `/employees/${employeeId}/employee_designations`,
+    payslips: employeeId => `/employees/${employeeId}/payslips`,
+    payslipLineItems: (employeeId, payslipId) =>
+      `/employees/${employeeId}/payslips/${payslipId}/payslip_line_items`,
   },
   countries: {
     base: '/countries',
