@@ -19,6 +19,7 @@ import Api from 'Services/Api'
 import Routes from 'Services/Routes'
 import { getApiErrorMessage } from '../../../hooks/useServerPaginatedList.js'
 import formatCurrency from 'Services/formatCurrency'
+import PayslipPdfDownloadButton from './PayslipPdf.jsx'
 
 function getLineItems(response) {
   const lineItems = Array.isArray(response) ? response : response?.data
@@ -31,6 +32,7 @@ function getLineItems(response) {
 
 export default function PayslipDetailsDialog({
   employeeId,
+  employee,
   payslip,
   onClose,
   currency
@@ -61,8 +63,15 @@ export default function PayslipDetailsDialog({
 
         if (isCurrent) {
           setLineItems(records)
-          let netAmount = 0
-          records.forEach((i) => netAmount += i.calculatabe_amount)
+          const netAmount = records.reduce((total, item) => {
+            const amount = Number(item.calculatabe_amount)
+            if (!Number.isFinite(amount)) {
+              throw new TypeError(
+                'Payslip line item amounts must be finite numbers.',
+              )
+            }
+            return total + amount
+          }, 0)
           setNetPayable(netAmount)
         }
       } catch (requestError) {
@@ -115,7 +124,11 @@ export default function PayslipDetailsDialog({
               ) : lineItemsError ? (
                 <div className="pay-details__status" role="alert">
                   <Text>{lineItemsError}</Text>
-                  <Button onClick={() => setRetryCount(count => count + 1)}>
+                  <Button
+                    onClick={() => {
+                      setRetryCount(count => count + 1)
+                    }}
+                  >
                     Retry
                   </Button>
                 </div>
@@ -165,7 +178,15 @@ export default function PayslipDetailsDialog({
             </section>
           </DialogContent>
           <DialogActions>
-            <Button disabled>Download Payslip</Button>
+            <PayslipPdfDownloadButton
+              employeeId={employeeId}
+              employee={employee}
+              payslip={payslip}
+              lineItems={lineItems}
+              netPayable={netPayable}
+              currency={currency}
+              disabled={areLineItemsLoading || Boolean(lineItemsError)}
+            />
             <Button appearance="primary" onClick={onClose}>
               Close
             </Button>

@@ -20,7 +20,7 @@ import useServerPaginatedList, {
 } from '../../../hooks/useServerPaginatedList.js'
 import PayslipDetailsDialog from './PayslipDetailsDialog.jsx'
 
-export default function Payslips({ employeeId, currency }) {
+export default function Payslips({ employeeId, employee, currency }) {
   const [selectedPayslip, setSelectedPayslip] = useState(null)
   const {
     records: payslips,
@@ -134,6 +134,7 @@ export default function Payslips({ employeeId, currency }) {
         {selectedPayslip && (
           <PayslipDetailsDialog
             employeeId={employeeId}
+            employee={employee}
             payslip={selectedPayslip}
             onClose={() => setSelectedPayslip(null)}
             currency={currency}
