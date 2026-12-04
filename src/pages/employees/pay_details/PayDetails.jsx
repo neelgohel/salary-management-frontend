@@ -128,7 +128,7 @@ export default function PayDetails() {
   return (
     <section className="pay-details">
       <header className="pay-details__header">
-        <h1>Pay Details for {employee.full_name}</h1>
+        <h1>Pay Details for {employee?.full_name}</h1>
       </header>
       <Accordion
         className="pay-details__sections"
@@ -156,7 +156,11 @@ export default function PayDetails() {
           </AccordionPanel>
         </AccordionItem>
         <DesignationHistory employeeId={employeeId} />
-        <Payslips employeeId={employeeId} currency={employee?.country?.currency}/>
+        <Payslips
+          employeeId={employeeId}
+          employee={employee}
+          currency={employee?.country?.currency}
+        />
       </Accordion>
     </section>
   )

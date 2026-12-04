@@ -10,9 +10,9 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      'Services': path.resolve(__dirname, './src/services'),
-      'Pages': path.resolve(__dirname, './src/pages'),
-      'Layouts': path.resolve(__dirname, './src/layouts'),
+      'Services': path.resolve(import.meta.dirname, './src/services'),
+      'Pages': path.resolve(import.meta.dirname, './src/pages'),
+      'Layouts': path.resolve(import.meta.dirname, './src/layouts'),
     }
   },
   plugins: [react()],
