@@ -14,7 +14,7 @@ import {
   Select,
 } from '@fluentui/react-components'
 import { useToastService } from 'Services/ToastService.jsx'
-import { getApiErrorMessage } from '../../hooks/useServerPaginatedList.js'
+import { getApiErrorMessage } from 'Hooks/useServerPaginatedList.js'
 
 export default function DesignationModal({
   isOpen = false,

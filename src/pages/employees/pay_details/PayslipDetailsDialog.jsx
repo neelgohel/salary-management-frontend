@@ -17,7 +17,7 @@ import {
 } from '@fluentui/react-components'
 import Api from 'Services/Api'
 import Routes from 'Services/Routes'
-import { getApiErrorMessage } from '../../../hooks/useServerPaginatedList.js'
+import { getApiErrorMessage } from 'Hooks/useServerPaginatedList.js'
 import formatCurrency from 'Services/formatCurrency'
 import PayslipPdfDownloadButton from './PayslipPdf.jsx'
 

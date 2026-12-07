@@ -11,7 +11,7 @@ import {
 import { useParams } from 'react-router'
 import Api from 'Services/Api'
 import Routes from 'Services/Routes'
-import { getApiErrorMessage } from '../../../hooks/useServerPaginatedList.js'
+import { getApiErrorMessage } from 'Hooks/useServerPaginatedList.js'
 import DesignationHistory from './DesignationHistory.jsx'
 import Payslips from './Payslips.jsx'
 import './Payslips.css'

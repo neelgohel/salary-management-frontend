@@ -21,7 +21,7 @@ import { useToastService } from 'Services/ToastService.jsx'
 import useServerPaginatedList, {
   DEFAULT_PAGE_SIZE as PAGE_SIZE,
   getApiErrorMessage,
-} from '../../hooks/useServerPaginatedList.js'
+} from 'Hooks/useServerPaginatedList.js'
 import DesignationModal from './designationModal.jsx'
 import '../ReferenceList.css'
 

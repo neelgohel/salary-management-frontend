@@ -1,0 +1,74 @@
+.employee-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.employee-form__header h1 {
+  margin: 0;
+}
+
+.employee-form__body {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.employee-form__fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.employee-form__fields .fui-Input,
+.employee-form__fields .fui-Combobox,
+.employee-form__fields .fui-DatePicker {
+  width: 100%;
+}
+
+.employee-form__fields > * {
+  min-width: 0;
+}
+
+.employee-form__fields .fui-Combobox {
+  min-width: 0;
+}
+
+.employee-form__status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.employee-form__status--error,
+.employee-form__validation {
+  color: #b10e1c;
+}
+
+.employee-form__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.employee-form__validation {
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .employee-form__fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .employee-form__fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .employee-form__actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

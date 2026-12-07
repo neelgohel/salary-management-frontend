@@ -22,7 +22,7 @@ import { useToastService } from 'Services/ToastService.jsx'
 import useServerPaginatedList, {
   DEFAULT_PAGE_SIZE as PAGE_SIZE,
   getApiErrorMessage,
-} from '../../hooks/useServerPaginatedList.js'
+} from 'Hooks/useServerPaginatedList.js'
 import './EmployeeList.css'
 
 function getEmployeeName(employee) {
@@ -188,6 +188,9 @@ export default function EmployeeList() {
         <div>
           <h1>Employees</h1>
         </div>
+        <Button appearance="primary" onClick={() => navigate('/employees/new')}>
+          Add Employee
+        </Button>
       </header>
 
       <div className="employee-list__filters">
