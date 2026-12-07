@@ -8,6 +8,8 @@ const Routes = {
     member: employeeId => `/employees/${employeeId}`,
     designationHistory: employeeId =>
       `/employees/${employeeId}/employee_designations`,
+    employeeDesignationMember: (employeeId, employeeDesignationId) =>
+      `/employees/${employeeId}/employee_designations/${employeeDesignationId}`,
     payslips: employeeId => `/employees/${employeeId}/payslips`,
     payslipLineItems: (employeeId, payslipId) =>
       `/employees/${employeeId}/payslips/${payslipId}/payslip_line_items`,

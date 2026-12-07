@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import {
   AccordionHeader,
   AccordionItem,
@@ -13,13 +13,21 @@ import {
   TableRow,
   Text,
 } from '@fluentui/react-components'
+import { DeleteRegular, EditRegular } from '@fluentui/react-icons'
+import Api from 'Services/Api'
 import Routes from 'Services/Routes'
 import formatCurrency from 'Services/formatCurrency'
+import { useToastService } from 'Services/ToastService.jsx'
 import useServerPaginatedList, {
   DEFAULT_PAGE_SIZE as PAGE_SIZE,
-} from '../../../hooks/useServerPaginatedList.js'
+  getApiErrorMessage,
+} from 'Hooks/useServerPaginatedList.js'
+import EmployeeDesignationModal from './EmployeeDesignationModal.jsx'
 
 export default function DesignationHistory({ employeeId }) {
+  const [isModalOpen, setIsModalOpen] = useState(false)
+  const [selectedRecord, setSelectedRecord] = useState(null)
+  const { showToast } = useToastService()
   const {
     records,
     currentPage,
@@ -47,10 +55,70 @@ export default function DesignationHistory({ employeeId }) {
     setCurrentPage(page)
   }
 
+  const closeModal = () => {
+    setIsModalOpen(false)
+    setSelectedRecord(null)
+  }
+
+  const openModal = (record = null) => {
+    setSelectedRecord(record)
+    setIsModalOpen(true)
+  }
+
+  const saveDesignationHistory = async designationData => {
+    const url = selectedRecord?.id
+      ? Routes.employees.employeeDesignationMember(
+          encodeURIComponent(employeeId),
+          encodeURIComponent(selectedRecord.id),
+        )
+      : Routes.employees.designationHistory(encodeURIComponent(employeeId))
+
+    try {
+      if (selectedRecord?.id) {
+        await Api.put(url, designationData)
+      } else {
+        await Api.post(url, designationData)
+      }
+      closeModal()
+      reload()
+      showToast(
+        selectedRecord?.id
+          ? 'Designation history updated.'
+          : 'Designation history added.',
+        'success',
+      )
+    } catch (requestError) {
+      showToast(getApiErrorMessage(requestError), 'error')
+    }
+  }
+
+  const deleteDesignationHistory = async record => {
+    if (!record.id) {
+      showToast('Cannot delete a designation history record without an ID.', 'error')
+      return
+    }
+
+    try {
+      await Api.delete(
+        Routes.employees.employeeDesignationMember(
+          encodeURIComponent(employeeId),
+          encodeURIComponent(record.id),
+        ),
+      )
+      showToast('Designation history deleted.', 'success')
+      reload()
+    } catch (requestError) {
+      showToast(getApiErrorMessage(requestError), 'error')
+    }
+  }
+
   return (
     <AccordionItem value="designation-history">
       <AccordionHeader>Designation History</AccordionHeader>
       <AccordionPanel>
+        <div className="designation-history__toolbar">
+          <Button onClick={() => openModal()}>Add Designation</Button>
+        </div>
         {isLoading ? (
           <div className="pay-details__status">
             <Spinner label="Loading designation history..." />
@@ -62,7 +130,7 @@ export default function DesignationHistory({ employeeId }) {
           </div>
         ) : (
           <>
-            <div className="pay-details__table-wrap">
+            <div className="pay-details__table-wrap designation-history__table-wrap">
               <Table aria-label="Designation history">
                 <TableHeader>
                   <TableRow>
@@ -70,12 +138,13 @@ export default function DesignationHistory({ employeeId }) {
                     <TableHeaderCell>From</TableHeaderCell>
                     <TableHeaderCell>To</TableHeaderCell>
                     <TableHeaderCell>CTC</TableHeaderCell>
+                    <TableHeaderCell>Actions</TableHeaderCell>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {records.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={4}>
+                      <TableCell colSpan={5}>
                         No designation history available.
                       </TableCell>
                     </TableRow>
@@ -83,7 +152,9 @@ export default function DesignationHistory({ employeeId }) {
                     records.map((record, index) => (
                       <TableRow key={record.id ?? `${record.from}-${index}`}>
                         <TableCell>
-                          {record.designation?.title || '-'}
+                          {record.designation?.title ||
+                            record.designation?.name ||
+                            '-'}
                         </TableCell>
                         <TableCell>{record.from_date || '-'}</TableCell>
                         <TableCell>
@@ -93,6 +164,22 @@ export default function DesignationHistory({ employeeId }) {
                         </TableCell>
                         <TableCell>
                           {formatCurrency(record.ctc, record.currency)}
+                        </TableCell>
+                        <TableCell>
+                          <Button
+                            appearance="subtle"
+                            aria-label={`Edit ${record.designation?.title || record.designation?.name || 'designation history'}`}
+                            title="Edit designation history"
+                            icon={<EditRegular />}
+                            onClick={() => openModal(record)}
+                          />
+                          <Button
+                            appearance="subtle"
+                            aria-label={`Delete ${record.designation?.title || record.designation?.name || 'designation history'}`}
+                            title="Delete designation history"
+                            icon={<DeleteRegular />}
+                            onClick={() => deleteDesignationHistory(record)}
+                          />
                         </TableCell>
                       </TableRow>
                     ))
@@ -125,6 +212,14 @@ export default function DesignationHistory({ employeeId }) {
               </div>
             </footer>
           </>
+        )}
+        {isModalOpen && (
+          <EmployeeDesignationModal
+            isOpen
+            employeeDesignation={selectedRecord}
+            onSubmit={saveDesignationHistory}
+            onClose={closeModal}
+          />
         )}
       </AccordionPanel>
     </AccordionItem>

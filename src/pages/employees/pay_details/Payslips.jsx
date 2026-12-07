@@ -14,14 +14,20 @@ import {
   Text,
 } from '@fluentui/react-components'
 import { EyeRegular } from '@fluentui/react-icons'
+import Api from 'Services/Api'
 import Routes from 'Services/Routes'
+import { useToastService } from 'Services/ToastService.jsx'
 import useServerPaginatedList, {
   DEFAULT_PAGE_SIZE as PAGE_SIZE,
-} from '../../../hooks/useServerPaginatedList.js'
+  getApiErrorMessage,
+} from 'Hooks/useServerPaginatedList.js'
+import CreatePayslipModal from './CreatePayslipModal.jsx'
 import PayslipDetailsDialog from './PayslipDetailsDialog.jsx'
 
 export default function Payslips({ employeeId, employee, currency }) {
   const [selectedPayslip, setSelectedPayslip] = useState(null)
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
+  const { showToast } = useToastService()
   const {
     records: payslips,
     currentPage,
@@ -51,10 +57,29 @@ export default function Payslips({ employeeId, employee, currency }) {
     setCurrentPage(page)
   }
 
+  const createPayslip = async payslipData => {
+    try {
+      await Api.post(
+        Routes.employees.payslips(encodeURIComponent(employeeId)),
+        payslipData,
+      )
+      setIsCreateModalOpen(false)
+      reload()
+      showToast('Payslip created.', 'success')
+    } catch (requestError) {
+      showToast(getApiErrorMessage(requestError), 'error')
+    }
+  }
+
   return (
     <AccordionItem value="payslips">
       <AccordionHeader>Payslips</AccordionHeader>
       <AccordionPanel>
+        <div className="payslips__toolbar">
+          <Button onClick={() => setIsCreateModalOpen(true)}>
+            Create Payslip
+          </Button>
+        </div>
         {isLoading ? (
           <div className="pay-details__status">
             <Spinner label="Loading payslips..." />
@@ -138,6 +163,12 @@ export default function Payslips({ employeeId, employee, currency }) {
             payslip={selectedPayslip}
             onClose={() => setSelectedPayslip(null)}
             currency={currency}
+          />
+        )}
+        {isCreateModalOpen && (
+          <CreatePayslipModal
+            onSubmit={createPayslip}
+            onClose={() => setIsCreateModalOpen(false)}
           />
         )}
       </AccordionPanel>

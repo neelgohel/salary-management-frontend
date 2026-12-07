@@ -13,6 +13,7 @@ export default defineConfig({
       'Services': path.resolve(import.meta.dirname, './src/services'),
       'Pages': path.resolve(import.meta.dirname, './src/pages'),
       'Layouts': path.resolve(import.meta.dirname, './src/layouts'),
+      'Hooks': path.resolve(import.meta.dirname, './src/hooks'),
     }
   },
   plugins: [react()],

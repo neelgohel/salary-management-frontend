@@ -24,8 +24,58 @@
   overflow-x: auto;
 }
 
+.payslips__toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+
+.create-payslip-dialog__surface {
+  width: 520px;
+  max-width: calc(100vw - 32px);
+}
+
+.create-payslip-dialog__content {
+  display: grid;
+  gap: 16px;
+}
+
+.create-payslip-dialog__validation {
+  color: #b10e1c;
+}
+
+.designation-history__toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+
+.designation-history-dialog__surface {
+  width: 520px;
+  max-width: calc(100vw - 32px);
+}
+
+.designation-history-dialog__content {
+  display: grid;
+  gap: 16px;
+}
+
+.designation-history-dialog__error {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.designation-history-dialog__validation {
+  color: #b10e1c;
+}
+
 .pay-details__table-wrap table {
   min-width: 480px;
+}
+
+.designation-history__table-wrap table {
+  min-width: 640px;
 }
 
 .payslips-dialog__surface {
