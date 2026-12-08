@@ -24,7 +24,12 @@ import useServerPaginatedList, {
 import CreatePayslipModal from './CreatePayslipModal.jsx'
 import PayslipDetailsDialog from './PayslipDetailsDialog.jsx'
 
-export default function Payslips({ employeeId, employee, currency }) {
+export default function Payslips({
+  employeeId,
+  employee,
+  currency,
+  isFullAdmin = false,
+}) {
   const [selectedPayslip, setSelectedPayslip] = useState(null)
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const { showToast } = useToastService()
@@ -75,11 +80,13 @@ export default function Payslips({ employeeId, employee, currency }) {
     <AccordionItem value="payslips">
       <AccordionHeader>Payslips</AccordionHeader>
       <AccordionPanel>
-        <div className="payslips__toolbar">
-          <Button onClick={() => setIsCreateModalOpen(true)}>
-            Create Payslip
-          </Button>
-        </div>
+        {isFullAdmin && (
+          <div className="payslips__toolbar">
+            <Button onClick={() => setIsCreateModalOpen(true)}>
+              Create Payslip
+            </Button>
+          </div>
+        )}
         {isLoading ? (
           <div className="pay-details__status">
             <Spinner label="Loading payslips..." />

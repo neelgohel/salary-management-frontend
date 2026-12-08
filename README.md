@@ -83,15 +83,36 @@ Endpoint paths are centralized in [src/services/routes.js](src/services/routes.j
 
 The frontend route guard improves navigation and UX; backend endpoints must enforce authentication and role or record-level authorization independently.
 
+## Authentication state
+
+Redux Toolkit manages client-side authentication state. After a successful sign-in, the response body is stored in `state.auth.currentEmployee`; the access token continues to be stored in the existing cookie. On page load, if the cookie exists, the app requests `GET /employees/current` and stores that response in Redux again. Employee data is not persisted in browser storage.
+
+Components can access the employee and auth actions through `useAuth`:
+
+```jsx
+const {
+  currentEmployee,
+  isAuthenticated,
+  login,
+  logout,
+  setCurrentEmployee,
+} = useAuth()
+
+setCurrentEmployee(updatedEmployee)
+```
+
+The hook is in `src/context/useAuth.js`. The Redux store and auth slice are in `src/store/`. Successful sign-in sets `currentEmployee` automatically; use `setCurrentEmployee` to update it elsewhere. This updates in-memory Redux state only. The employee is reloaded from the backend after refresh and cleared on sign-out.
+
 ## Project structure
 
 ```text
 src/
-  context/       Authentication provider and hook
+  context/       Authentication hook
   hooks/         Shared pagination and server-list behavior
-  layouts/       Authentication and application layouts
+  layouts/       Authentication, admin, and employee layouts
   pages/         Route-level employee, payroll, and reference-data features
   services/      Axios, route, authentication, toast, and formatting helpers
+  store/         Redux store and authentication slice
 docs/
   dev-prompts/   Development implementation prompts
   plans/         Feature implementation plans

@@ -1,6 +1,7 @@
 const Routes = {
   employeeSignIn: '/employees/sign_in',
   employeeSignOut: '/employees/sign_out',
+  employeeCurrent: '/employees/current',
   employeePassword: '/employees/password',
   employeeInvitation: '/employees/invitation',
   employees: {

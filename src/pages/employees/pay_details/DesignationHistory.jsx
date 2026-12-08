@@ -24,7 +24,10 @@ import useServerPaginatedList, {
 } from 'Hooks/useServerPaginatedList.js'
 import EmployeeDesignationModal from './EmployeeDesignationModal.jsx'
 
-export default function DesignationHistory({ employeeId }) {
+export default function DesignationHistory({
+  employeeId,
+  isFullAdmin = false,
+}) {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [selectedRecord, setSelectedRecord] = useState(null)
   const { showToast } = useToastService()
@@ -116,9 +119,11 @@ export default function DesignationHistory({ employeeId }) {
     <AccordionItem value="designation-history">
       <AccordionHeader>Designation History</AccordionHeader>
       <AccordionPanel>
-        <div className="designation-history__toolbar">
-          <Button onClick={() => openModal()}>Add Designation</Button>
-        </div>
+        {isFullAdmin && (
+          <div className="designation-history__toolbar">
+            <Button onClick={() => openModal()}>Add Designation</Button>
+          </div>
+        )}
         {isLoading ? (
           <div className="pay-details__status">
             <Spinner label="Loading designation history..." />
@@ -138,13 +143,15 @@ export default function DesignationHistory({ employeeId }) {
                     <TableHeaderCell>From</TableHeaderCell>
                     <TableHeaderCell>To</TableHeaderCell>
                     <TableHeaderCell>CTC</TableHeaderCell>
-                    <TableHeaderCell>Actions</TableHeaderCell>
+                    {isFullAdmin && (
+                      <TableHeaderCell>Actions</TableHeaderCell>
+                    )}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {records.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={5}>
+                      <TableCell colSpan={isFullAdmin ? 5 : 4}>
                         No designation history available.
                       </TableCell>
                     </TableRow>
@@ -165,22 +172,24 @@ export default function DesignationHistory({ employeeId }) {
                         <TableCell>
                           {formatCurrency(record.ctc, record.currency)}
                         </TableCell>
-                        <TableCell>
-                          <Button
-                            appearance="subtle"
-                            aria-label={`Edit ${record.designation?.title || record.designation?.name || 'designation history'}`}
-                            title="Edit designation history"
-                            icon={<EditRegular />}
-                            onClick={() => openModal(record)}
-                          />
-                          <Button
-                            appearance="subtle"
-                            aria-label={`Delete ${record.designation?.title || record.designation?.name || 'designation history'}`}
-                            title="Delete designation history"
-                            icon={<DeleteRegular />}
-                            onClick={() => deleteDesignationHistory(record)}
-                          />
-                        </TableCell>
+                        {isFullAdmin && (
+                          <TableCell>
+                            <Button
+                              appearance="subtle"
+                              aria-label={`Edit ${record.designation?.title || record.designation?.name || 'designation history'}`}
+                              title="Edit designation history"
+                              icon={<EditRegular />}
+                              onClick={() => openModal(record)}
+                            />
+                            <Button
+                              appearance="subtle"
+                              aria-label={`Delete ${record.designation?.title || record.designation?.name || 'designation history'}`}
+                              title="Delete designation history"
+                              icon={<DeleteRegular />}
+                              onClick={() => deleteDesignationHistory(record)}
+                            />
+                          </TableCell>
+                        )}
                       </TableRow>
                     ))
                   )}

@@ -12,6 +12,8 @@ import { useParams } from 'react-router'
 import Api from 'Services/Api'
 import Routes from 'Services/Routes'
 import { getApiErrorMessage } from 'Hooks/useServerPaginatedList.js'
+import { getCurrentEmployeeRecord } from 'Services/currentEmployee.js'
+import { useAuth } from '../../../context/useAuth.js'
 import DesignationHistory from './DesignationHistory.jsx'
 import Payslips from './Payslips.jsx'
 import './Payslips.css'
@@ -85,8 +87,16 @@ function EmployeeDetails({ employee }) {
   )
 }
 
-export default function PayDetails() {
-  const { employeeId } = useParams()
+export default function PayDetails({ isCurrentEmployee = false }) {
+  const { employeeId: routeEmployeeId } = useParams()
+  const { currentEmployee } = useAuth()
+  const isFullAdmin =
+    getCurrentEmployeeRecord(currentEmployee)?.is_full_admin === true
+  const employeeId =
+    routeEmployeeId ||
+    (isCurrentEmployee
+      ? getCurrentEmployeeRecord(currentEmployee)?.id
+      : null)
   const [employee, setEmployee] = useState(null)
   const [isEmployeeLoading, setIsEmployeeLoading] = useState(true)
   const [employeeError, setEmployeeError] = useState('')
@@ -97,6 +107,8 @@ export default function PayDetails() {
     const controller = new AbortController()
 
     async function loadEmployee() {
+      if (!employeeId) return
+
       setIsEmployeeLoading(true)
       setEmployeeError('')
 
@@ -139,7 +151,11 @@ export default function PayDetails() {
         <AccordionItem value="employee-details">
           <AccordionHeader>Employee Details</AccordionHeader>
           <AccordionPanel>
-            {isEmployeeLoading ? (
+            {!employeeId ? (
+              <div className="pay-details__status" role="alert">
+                <Text>The current employee record does not include an ID.</Text>
+              </div>
+            ) : isEmployeeLoading ? (
               <div className="pay-details__status">
                 <Spinner label="Loading employee details..." />
               </div>
@@ -155,12 +171,20 @@ export default function PayDetails() {
             )}
           </AccordionPanel>
         </AccordionItem>
-        <DesignationHistory employeeId={employeeId} />
-        <Payslips
-          employeeId={employeeId}
-          employee={employee}
-          currency={employee?.country?.currency}
-        />
+        {employeeId && (
+          <DesignationHistory
+            employeeId={employeeId}
+            isFullAdmin={isFullAdmin}
+          />
+        )}
+        {employeeId && (
+          <Payslips
+            employeeId={employeeId}
+            employee={employee}
+            currency={employee?.country?.currency}
+            isFullAdmin={isFullAdmin}
+          />
+        )}
       </Accordion>
     </section>
   )
