@@ -14,7 +14,8 @@ import {
   TableRow,
   Text,
 } from '@fluentui/react-components'
-import { EditRegular } from '@fluentui/react-icons'
+import { EditRegular, EyeRegular } from '@fluentui/react-icons'
+import { useNavigate } from 'react-router'
 import { useToastService } from 'Services/ToastService.jsx'
 import useServerPaginatedList, {
   DEFAULT_PAGE_SIZE as PAGE_SIZE,
@@ -24,6 +25,7 @@ import CountryModal from './countryModal.jsx'
 import '../ReferenceList.css'
 
 export default function CountryList() {
+  const navigate = useNavigate()
   const [search, setSearch] = useState('')
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [modalCountry, setModalCountry] = useState(null)
@@ -144,12 +146,26 @@ export default function CountryList() {
                       <TableCell>{country.id}</TableCell>
                       <TableCell>{country.name}</TableCell>
                       <TableCell>
-                        <Button
-                          aria-label={`Edit ${country.name}`}
-                          appearance="subtle"
-                          onClick={() => openModal('edit', country)}
-                          icon={<EditRegular />}
-                        />
+                        <div className="reference-list__actions">
+                          <Button
+                            aria-label={`View components for ${country.name}`}
+                            title="View components"
+                            appearance="subtle"
+                            onClick={() =>
+                              navigate(
+                                `/countries/${encodeURIComponent(country.id)}/components`,
+                              )
+                            }
+                            icon={<EyeRegular />}
+                            disabled={country.id == null}
+                          />
+                          <Button
+                            aria-label={`Edit ${country.name}`}
+                            appearance="subtle"
+                            onClick={() => openModal('edit', country)}
+                            icon={<EditRegular />}
+                          />
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))

@@ -16,7 +16,11 @@ const Routes = {
   },
   countries: {
     base: '/countries',
-    member: '/countries/:countryId',
+    member: countryId => `/countries/${countryId}`,
+    payComponents: countryId =>
+      `/countries/${countryId}/pay_components`,
+    payDeductions: countryId =>
+      `/countries/${countryId}/pay_deductions`,
   },
   departments: {
     base: '/departments',

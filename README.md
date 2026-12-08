@@ -1,22 +1,134 @@
-# React + Vite
+# Salary Management Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A React single-page application for employee and payroll administration. It is built with Vite and uses Fluent UI, React Router, Axios, and `@react-pdf/renderer`.
+
+## Features
+
+- Employee sign-in, sign-out, invitation acceptance, and password recovery/reset
+- Employee creation and server-paginated employee lists
+- Country, department, and designation management
+- Employee designation history
+- Employee pay details and payslip lists
+- Payslip details and client-side PDF downloads
+- Shared API error handling, loading states, pagination, and toast notifications
+
+## Technology
+
+- React 19
+- Vite 8
+- React Router
+- Fluent UI React Components
+- Axios
+- `@react-pdf/renderer`
+- ESLint
+
+## Prerequisites
+
+- Node.js
+- npm
+- A running Salary Management API
+
+Use `package-lock.json` for reproducible dependency installation.
+
+## Setup
+
+1. Install dependencies:
+
+   ```bash
+   npm ci
+   ```
+
+2. Create a local environment file:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+3. Set the public backend origin:
+
+   ```dotenv
+   API_BASE_URL=https://api.example.com
+   ```
+
+   `API_BASE_URL` is compiled into browser assets and must not contain credentials or secrets. The API client appends `/api/v1`.
+
+4. Start the development server:
+
+   ```bash
+   npm run dev
+   ```
+
+## Scripts
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the Vite development server |
+| `npm run build` | Create the production build in `dist/` |
+| `npm run lint` | Run ESLint across the repository |
+| `npm run preview` | Preview the production build locally |
+
+There is currently no test script or test suite in the repository.
 
 ## API configuration
 
-Set `API_BASE_URL` to the backend server's base URL in a local `.env` file. Start from `.env.example` and restart the Vite server after changing the value. This value is bundled into the browser application, so it must not contain secrets.
+The shared Axios client is in [src/services/api.js](src/services/api.js). It:
 
-The shared Axios methods are in `src/services/Api.js`, and backend endpoint paths are in `src/services/Routes.js`.
+- Sends requests to `${API_BASE_URL}/api/v1`
+- Adds a bearer token from browser cookie storage
+- Treats `401` responses as expired authentication
+- Clears the local token and redirects protected users to `/login`
+- Returns response data directly unless headers are explicitly requested
 
-Currently, two official plugins are available:
+Endpoint paths are centralized in [src/services/routes.js](src/services/routes.js).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+The frontend route guard improves navigation and UX; backend endpoints must enforce authentication and role or record-level authorization independently.
 
-## React Compiler
+## Project structure
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```text
+src/
+  context/       Authentication provider and hook
+  hooks/         Shared pagination and server-list behavior
+  layouts/       Authentication and application layouts
+  pages/         Route-level employee, payroll, and reference-data features
+  services/      Axios, route, authentication, toast, and formatting helpers
+docs/
+  dev-prompts/   Development implementation prompts
+  plans/         Feature implementation plans
+```
 
-## Expanding the ESLint configuration
+## Production deployment
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Build the application with:
+
+```bash
+npm run build
+```
+
+Deploy the contents of `dist/` to a static host. The host must:
+
+- Serve `index.html` for React Router paths
+- Preserve real 404 responses for missing static assets
+- Use HTTPS
+- Configure the approved API origin
+- Configure compression, caching, security headers, and rollback
+
+Before release, review [Production Readiness](docs/production-readiness.md) and complete the remaining quality, security, operations, privacy, and configuration checks.
+
+## Documentation
+
+- [Requirements](docs/requirements.md)
+- [Planning and Design Notes](docs/planning-design.md)
+- [Architecture](docs/architecture.md)
+- [Performance Considerations](docs/performance-considerations.md)
+- [Production Readiness](docs/production-readiness.md)
+
+## Development status
+
+The project builds, but the current repository is not yet production-ready:
+
+- `npm run lint` has existing errors and warnings
+- No automated test runner or test files are configured
+- The API base URL must be configured explicitly
+- The access-token storage strategy requires security review
+- Bundle size should be measured and optimized
