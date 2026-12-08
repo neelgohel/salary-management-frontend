@@ -11,7 +11,7 @@
 ## Implementation
 
 - Create `src/pages/Login/LoginPage.jsx` using Fluent UI `Card`, `Field`, `Input`, `Button`, and `Text`, with styles in `src/pages/Login/LoginPage.css`.
-- Register `/login` as a top-level route in `src/routes.jsx`, outside the `AppLayout` route branch.
+- Register `/login` as a top-level route in `src/routes.jsx`, outside the `AdminLayout` route branch.
 - Keep page styles colocated in `src/pages/{Login,Welcome,NotFound}`; leave shared shell styling in `src/App.css`.
 - Record the original request, attached note, clarification, and outcome in `docs/dev-prompts/login-page.md`.
 

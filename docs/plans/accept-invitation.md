@@ -2,7 +2,7 @@
 
 ## Problem and approach
 
-Add a Fluent UI accept-invitation screen at `/invitation/accept`, outside `AppLayout`, using the existing `AuthenticationLayout`. Require a password and confirmation, verify both are present and match, and submit the invitation acceptance through the existing API client.
+Add a Fluent UI accept-invitation screen at `/invitation/accept`, outside `AdminLayout`, using the existing `AuthenticationLayout`. Require a password and confirmation, verify both are present and match, and submit the invitation acceptance through the existing API client.
 
 ## Implementation
 
@@ -11,7 +11,7 @@ Add a Fluent UI accept-invitation screen at `/invitation/accept`, outside `AppLa
 - Read `invitation_token` from the URL query string and submit it with the password fields.
 - Add `POST /employees/invitation` to the shared API route constants and use the existing API client.
 - Show success/error toasts and navigate to `/login` after a successful response.
-- Register the page under the pathless authentication route branch, not the `AppLayout` branch.
+- Register the page under the pathless authentication route branch, not the `AdminLayout` branch.
 - Record the original request and clarification/reply history in `docs/dev-prompts/accept-invitation.md`.
 
 ## API and UX decisions
@@ -25,4 +25,4 @@ Add a Fluent UI accept-invitation screen at `/invitation/accept`, outside `AppLa
 
 - Run `npm run lint`.
 - Run `npm run build`.
-- Confirm `/invitation/accept` is a child of `AuthenticationLayout` and not `AppLayout`.
+- Confirm `/invitation/accept` is a child of `AuthenticationLayout` and not `AdminLayout`.

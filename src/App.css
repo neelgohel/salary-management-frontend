@@ -1,10 +1,10 @@
-.app-layout {
+.admin-layout {
   min-height: 100vh;
   display: grid;
   grid-template-rows: 64px minmax(0, 1fr);
 }
 
-.app-header {
+.admin-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -13,17 +13,64 @@
   border-bottom: 1px solid #e1e5eb;
 }
 
+.employee-layout {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: 64px minmax(0, 1fr);
+}
+
+.employee-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(16px, 3vw, 32px);
+  background: #fff;
+  border-bottom: 1px solid #e1e5eb;
+}
+
+.admin-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.employee-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.admin-header__greeting {
+  color: #424a56;
+}
+
+.employee-header__greeting {
+  color: #424a56;
+}
+
 .app-brand {
   color: #174ea6;
 }
 
-.app-body {
+.admin-body {
   display: grid;
   grid-template-columns: 248px minmax(0, 1fr);
   min-height: calc(100vh - 64px);
 }
 
-.app-sidebar {
+.employee-body {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  min-height: calc(100vh - 64px);
+}
+
+.admin-sidebar {
+  padding: 24px 12px;
+  background: #fff;
+  border-right: 1px solid #e1e5eb;
+}
+
+.employee-sidebar {
   padding: 24px 12px;
   background: #fff;
   border-right: 1px solid #e1e5eb;
@@ -70,13 +117,37 @@
   padding: 32px;
 }
 
+.employee-main {
+  min-width: 0;
+  padding: 32px;
+}
+
+.current-employee-status {
+  display: flex;
+  min-height: 160px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
 @media (max-width: 720px) {
-  .app-body {
+  .admin-body {
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
   }
 
-  .app-sidebar {
+  .employee-body {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+
+  .admin-sidebar {
+    padding: 12px 16px;
+    border-right: 0;
+    border-bottom: 1px solid #e1e5eb;
+  }
+
+  .employee-sidebar {
     padding: 12px 16px;
     border-right: 0;
     border-bottom: 1px solid #e1e5eb;
@@ -88,6 +159,10 @@
     gap: 4px;
   }
 
+  .employee-sidebar .sidebar-nav {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .sidebar-link {
     min-width: 0;
     justify-content: center;
@@ -97,6 +172,11 @@
 
   .page-main {
     min-height: calc(100vh - 128px);
+    padding: 24px 16px;
+  }
+
+  .employee-main {
+    min-height: calc(100vh - 64px);
     padding: 24px 16px;
   }
 }

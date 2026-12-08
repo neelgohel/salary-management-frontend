@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 import AuthenticationLayout from 'Layouts/AuthenticationLayout.jsx'
-import AppLayout from 'Layouts/AppLayout.jsx'
+import AdminLayout from 'Layouts/AdminLayout.jsx'
+import EmployeeLayout from 'Layouts/EmployeeLayout.jsx'
 import AcceptInvitationPage from 'Pages/AcceptInvitation/AcceptInvitationPage.jsx'
 import ForgotPasswordPage from 'Pages/ForgotPassword/ForgotPasswordPage.jsx'
 import LoginPage from 'Pages/Login/LoginPage.jsx'
@@ -13,6 +14,7 @@ import DesignationList from 'Pages/designations/designationList.jsx'
 import EmployeeList from 'Pages/employees/EmployeeList.jsx'
 import NewEmployeePage from 'Pages/employees/NewEmployeePage.jsx'
 import PayDetails from 'Pages/employees/pay_details/PayDetails.jsx'
+
 
 export const router = createBrowserRouter([
   {
@@ -29,7 +31,7 @@ export const router = createBrowserRouter([
     ],
   },
   {
-    element: <AppLayout />,
+    element: <AdminLayout />,
     children: [
       { path: 'employees/new', element: <NewEmployeePage /> },
       { path: 'employees', element: <EmployeeList /> },
@@ -44,6 +46,15 @@ export const router = createBrowserRouter([
       },
       { path: 'departments', element: <DepartmentList /> },
       { path: 'designations', element: <DesignationList /> },
+    ],
+  },
+  {
+    element: <EmployeeLayout />,
+    children: [
+      {
+        path: 'me',
+        element: <PayDetails isCurrentEmployee />,
+      },
     ],
   },
   {

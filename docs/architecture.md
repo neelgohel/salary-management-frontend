@@ -25,7 +25,7 @@ flowchart LR
   Browser["Browser"]
   CDN["Static Host / CDN"]
   SPA["React SPA"]
-  Auth["AuthProvider"]
+  Redux["Redux Store"]
   Router["Browser Router"]
   Pages["Feature Pages"]
   Shared["Shared Hooks and Services"]
@@ -34,7 +34,7 @@ flowchart LR
 
   Browser --> CDN
   CDN --> SPA
-  SPA --> Auth
+  SPA --> Redux
   SPA --> Router
   Router --> Pages
   Pages --> Shared
@@ -48,27 +48,36 @@ flowchart LR
 flowchart TD
   App["App"]
   Provider["FluentProvider"]
-  Auth["AuthProvider"]
+  ReduxProvider["Redux Provider"]
+  Store["Redux Store"]
+  Auth["Auth Slice / Thunks"]
   Toaster["Shared Toaster"]
   Router["RouterProvider"]
 
   AuthLayout["AuthenticationLayout"]
-  AppLayout["AppLayout"]
+  AdminLayout["AdminLayout"]
+  EmployeeLayout["EmployeeLayout"]
   AuthPages["Login / Password / Invitation"]
-  Protected["Protected Feature Pages"]
+  AdminPages["Administrator Pages"]
+  MePage["/me: PayDetails"]
   Hooks["useServerPaginatedList"]
   Api["API client"]
   Token["authToken"]
 
   App --> Provider
-  Provider --> Auth
-  Auth --> Toaster
-  Auth --> Router
+  Provider --> ReduxProvider
+  ReduxProvider --> Store
+  Store --> Auth
+  ReduxProvider --> Toaster
+  ReduxProvider --> Router
   Router --> AuthLayout
-  Router --> AppLayout
+  Router --> AdminLayout
+  Router --> EmployeeLayout
   AuthLayout --> AuthPages
-  AppLayout --> Protected
-  Protected --> Hooks
+  AdminLayout --> AdminPages
+  EmployeeLayout --> MePage
+  AdminPages --> Hooks
+  MePage --> Hooks
   Hooks --> Api
   Auth --> Token
   Api --> Token
@@ -111,28 +120,34 @@ sequenceDiagram
 sequenceDiagram
   actor User
   participant Login as Login Page
-  participant Auth as AuthProvider
+  participant Hook as useAuth / Redux thunk
+  participant Store as Redux Store
   participant API as Axios Client
   participant Backend as REST API
 
   User->>Login: Submit credentials
-  Login->>Auth: login(credentials)
-  Auth->>API: POST employees/sign_in
+  Login->>Hook: login(credentials)
+  Hook->>API: POST employees/sign_in
   API->>Backend: Credentials
-  Backend-->>API: Authorization header
-  API-->>Auth: Response headers
-  Auth->>Auth: Save access token and set state
-  Auth-->>Login: Authenticated
+  Backend-->>API: Authorization header + response body
+  API-->>Hook: Axios response
+  Hook->>Hook: Save access token
+  Hook->>Store: Fulfill signIn with response body
+  Store->>Store: Set currentEmployee and isAuthenticated
+  Hook-->>Login: Authenticated
 ```
 
 The current implementation stores the access token in a JavaScript-readable cookie. This design is not approved for production until it is reviewed and either hardened or replaced with a secure server-managed session strategy.
+
+On page load, when an access-token cookie is present, `AuthBootstrap` requests `GET /employees/current` and stores the returned employee in Redux memory. Employee data is not persisted in browser storage; sign-out clears the Redux employee state.
 
 ## 6. Major modules
 
 | Module | Responsibility | Main files |
 | --- | --- | --- |
 | Shell | Providers, router, layout | `src/App.jsx`, `src/routes.jsx` |
-| Authentication | Session state and account operations | `src/context/AuthContext.jsx`, `src/services/authToken.js` |
+| Authentication | Redux session state and account operations | `src/store/authSlice.js`, `src/store/store.js`, `src/context/useAuth.js`, `src/services/authToken.js` |
+| Authorization layouts | Administrator and employee route branches | `src/layouts/AdminLayout.jsx`, `src/layouts/EmployeeLayout.jsx` |
 | API | Axios configuration, headers, errors | `src/services/api.js`, `src/services/routes.js` |
 | Lists | Pagination, filtering, retries | `src/hooks/useServerPaginatedList.js` |
 | Employees | Employee CRUD and pay-details navigation | `src/pages/employees/` |

@@ -32,7 +32,10 @@ The application is a React single-page application for managing employee records
 
 - The app shall allow an employee to sign in with the configured credentials.
 - The app shall store and attach the returned authentication token to protected API requests.
-- The app shall redirect unauthenticated users to `/login` when entering protected routes.
+- The app shall store the sign-in response body as `currentEmployee` in the Redux auth state for access throughout the application.
+- When a valid access-token cookie exists on page load, the app shall load the current employee from the authenticated `GET /employees/current` endpoint and populate Redux without persisting employee data in browser storage.
+- The app shall render administrator routes through `AdminLayout`, redirect unauthenticated users to `/login`, and redirect employees with `is_full_admin === false` to `/me`.
+- The app shall render `/me` through `EmployeeLayout` and display the signed-in employee's pay details.
 - The app shall clear local authentication state after logout or a `401` response.
 - The app shall support invitation acceptance and password recovery/reset flows.
 - Sensitive reset and invitation operations shall use backend-issued, expiring, single-use tokens.
@@ -146,8 +149,8 @@ Primary implementation areas:
 
 - Routing: `src/routes.jsx`
 - Application composition: `src/App.jsx`
-- Authentication: `src/context/AuthContext.jsx`, `src/services/authToken.js`
+- Authentication: `src/store/authSlice.js`, `src/store/store.js`, `src/context/useAuth.js`, `src/services/authToken.js`
 - API access: `src/services/api.js`, `src/services/routes.js`
 - Shared pagination: `src/hooks/useServerPaginatedList.js`
-- Application layout: `src/layouts/AppLayout.jsx`
+- Application layouts: `src/layouts/AdminLayout.jsx`, `src/layouts/EmployeeLayout.jsx`
 - Production assessment: `docs/production-readiness.md`

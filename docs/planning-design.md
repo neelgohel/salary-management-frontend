@@ -8,7 +8,9 @@ The frontend should remain a focused employee and payroll administration SPA, wi
 
 ### 2.1 Application shell
 
-`App.jsx` composes the Fluent UI provider, authentication provider, toaster, and browser router. `AuthProvider` owns the authentication state derived from the access-token cookie.
+`App.jsx` composes the Fluent UI provider, Redux provider, toaster, and browser router. Redux Toolkit manages `isAuthenticated` and `currentEmployee`; the existing access-token cookie initializes the authenticated state on page load. A bootstrap request to `GET /employees/current` repopulates `currentEmployee` after refresh, so employee data remains in memory rather than browser storage.
+
+The `useAuth` hook exposes `currentEmployee`, `setCurrentEmployee`, `isAuthenticated`, `login`, and `logout` to components. Async Redux thunks perform sign-in, current-employee loading, and sign-out, preserving the existing API and token-cookie behavior.
 
 ### 2.2 Routing
 
@@ -17,7 +19,7 @@ The router has two layout branches:
 - Authentication layout: login, forgot-password, reset-password, and invitation acceptance
 - Application layout: employees, countries, departments, designations, pay details, and designation history
 
-`AppLayout` protects the application branch by redirecting unauthenticated users to `/login`.
+`AdminLayout` protects administrator routes, redirects unauthenticated users to `/login`, and sends employees without full-admin access to `/me`. `EmployeeLayout` provides the employee area with `/me`, where `PayDetails` loads the signed-in employee's own record.
 
 ### 2.3 API layer
 
@@ -88,7 +90,11 @@ Use `useServerPaginatedList` for list screens. Pass filters to the hook, let it 
 
 Protected React routes improve navigation behavior but do not grant access. Every backend endpoint remains responsible for authentication and record-level authorization.
 
-### DD-5 Backend remains the source of truth
+### DD-5 Keep the signed-in employee in Redux
+
+Store the sign-in response body in `state.auth.currentEmployee` so application components can access the signed-in employee without duplicating request state. Do not persist this potentially sensitive employee data in local storage.
+
+### DD-6 Backend remains the source of truth
 
 The frontend validates for usability, but the backend validates payroll and employee domain rules, authorization, record existence, and unique constraints.
 
