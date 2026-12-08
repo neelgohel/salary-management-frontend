@@ -21,6 +21,8 @@ The router has two layout branches:
 
 `AdminLayout` protects administrator routes, redirects unauthenticated users to `/login`, and sends employees without full-admin access to `/me`. `EmployeeLayout` provides the employee area with `/me`, where `PayDetails` loads the signed-in employee's own record.
 
+After sign-in, `is_full_admin === true` navigates to `/employees` under `AdminLayout`; all other users navigate to `/me` under `EmployeeLayout`.
+
 ### 2.3 API layer
 
 `api.js` creates one Axios client with `API_BASE_URL + '/api/v1'`. Request and response interceptors attach the bearer token, normalize successful response data, clear authentication on `401`, and redirect to login.

@@ -9,11 +9,12 @@ import {
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../../context/useAuth.js'
+import { getCurrentEmployeeRecord } from 'Services/currentEmployee.js'
 import { useToastService } from 'Services/ToastService.jsx'
 import './LoginPage.css'
 
 function LoginPage() {
-  const { isAuthenticated, login } = useAuth()
+  const { currentEmployee, isAuthenticated, login } = useAuth()
   const { showToast } = useToastService()
   const navigate = useNavigate()
   const location = useLocation()
@@ -21,7 +22,14 @@ function LoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   if (isAuthenticated) {
-    return <Navigate to="/employees" replace />
+    const employee = getCurrentEmployeeRecord(currentEmployee)
+    console.log('employee', employee)
+    return (
+      <Navigate
+        to={employee?.is_full_admin === true ? '/employees' : '/me'}
+        replace
+      />
+    )
   }
 
   async function handleSubmit(event) {
@@ -32,12 +40,16 @@ function LoginPage() {
     const formData = new FormData(event.currentTarget)
 
     try {
-      await login({
+      const signedInEmployee = await login({
         email: formData.get('email'),
         password: formData.get('password'),
       })
+      const employee = getCurrentEmployeeRecord(signedInEmployee)
       showToast('Login successful', 'success')
-      navigate('/employees', { replace: true })
+      navigate(
+        employee?.is_full_admin === true ? '/employees' : '/me',
+        { replace: true },
+      )
     } catch {
       showToast(
         'Unable to log in. Please check your credentials and try again.',

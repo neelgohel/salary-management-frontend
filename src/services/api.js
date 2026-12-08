@@ -35,6 +35,10 @@ apiClient.interceptors.response.use(
       if (window.location.pathname !== '/login') {
         window.location.assign('/login')
       }
+    } else if (error.response?.status === 403) {
+      if (window.location.pathname !== '/me') {
+        window.location.assign('/me')
+      }
     }
 
     return Promise.reject(error)
