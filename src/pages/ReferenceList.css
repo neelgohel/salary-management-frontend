@@ -60,6 +60,12 @@
   gap: 12px;
 }
 
+.reference-list__actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
 @media (max-width: 560px) {
   .reference-list__filters {
     grid-template-columns: minmax(0, 1fr);

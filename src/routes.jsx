@@ -7,6 +7,7 @@ import LoginPage from 'Pages/Login/LoginPage.jsx'
 import NotFoundPage from 'Pages/NotFound/NotFoundPage.jsx'
 import ResetPasswordPage from 'Pages/ResetPassword/ResetPasswordPage.jsx'
 import CountryList from 'Pages/countries/countryList.jsx'
+import CountryComponentsPage from 'Pages/countries/CountryComponentsPage.jsx'
 import DepartmentList from 'Pages/departments/departmentList.jsx'
 import DesignationList from 'Pages/designations/designationList.jsx'
 import EmployeeList from 'Pages/employees/EmployeeList.jsx'
@@ -37,6 +38,10 @@ export const router = createBrowserRouter([
         element: <PayDetails />,
       },
       { path: 'countries', element: <CountryList /> },
+      {
+        path: 'countries/:countryId/components',
+        element: <CountryComponentsPage />,
+      },
       { path: 'departments', element: <DepartmentList /> },
       { path: 'designations', element: <DesignationList /> },
     ],

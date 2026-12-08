@@ -1,0 +1,33 @@
+.country-components {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.country-components__header h1 {
+  margin: 0;
+}
+
+.country-components__sections {
+  width: 100%;
+}
+
+.country-components__status {
+  display: flex;
+  min-height: 160px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.country-components__table-wrap {
+  overflow-x: auto;
+}
+
+.country-components__table-wrap table {
+  min-width: 560px;
+}
+
+.calculation-type {
+  text-transform: capitalize;
+}
