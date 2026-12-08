@@ -36,6 +36,7 @@ The application is a React single-page application for managing employee records
 - When a valid access-token cookie exists on page load, the app shall load the current employee from the authenticated `GET /employees/current` endpoint and populate Redux without persisting employee data in browser storage.
 - The app shall render administrator routes through `AdminLayout`, redirect unauthenticated users to `/login`, and redirect employees with `is_full_admin === false` to `/me`.
 - The app shall render `/me` through `EmployeeLayout` and display the signed-in employee's pay details.
+- After sign-in, the app shall route full administrators to the admin area and other authenticated users to `/me`.
 - The app shall clear local authentication state after logout or a `401` response.
 - The app shall support invitation acceptance and password recovery/reset flows.
 - Sensitive reset and invitation operations shall use backend-issued, expiring, single-use tokens.

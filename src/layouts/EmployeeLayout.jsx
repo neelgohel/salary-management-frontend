@@ -28,6 +28,10 @@ function EmployeeLayout() {
     return <Navigate to="/login" replace />
   }
 
+  if (employee?.is_full_admin === true) {
+    return <Navigate to="/employees" replace />
+  }
+
   async function handleLogout() {
     let state
 
